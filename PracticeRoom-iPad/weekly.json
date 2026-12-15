@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "weekOf": "2026-12-14",
+  "publishedAt": "2026-12-15",
+  "curriculum": [
+    {
+      "category": "Contemporary riff",
+      "title": "Vilified",
+      "artist": "Jerry Cantrell",
+      "objectives": [
+        "Learn opening riff",
+        "Practice rhythmic groupings",
+        "Play along"
+      ],
+      "resources": [
+        {
+          "type": "text",
+          "title": "Start here — listen and map the riff",
+          "summary": "A focused first pass through the opening figure.",
+          "body": [
+            "Listen to the opening figure once without playing. Tap the pulse and identify the strong accents and the spaces between them. The goal is to copy the rhythm before chasing every pitch.",
+            "Work in two-beat or one-bar fragments. Speak the rhythm aloud, play it on one muted string, then add the fretted notes from your chosen transcription.",
+            "Finish by alternating a clean recording of the riff with your own take. Ask whether the rests and accents land in the same places."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Picking and hand synchronization",
+          "summary": "Get the attack and string changes under control.",
+          "body": [
+            "Set a metronome at a tempo where the fretting fingers always land before each pick stroke. Use strict alternate picking for any straight note runs, and experiment with downstrokes for heavier accents.",
+            "Loop only the most awkward string change for ten clean repetitions. Do not restart at the beginning every time you miss one note.",
+            "Try the Technique Lab chromatic burst or shifting spider for two minutes before returning to the riff."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Tone and performance notes",
+          "summary": "Make the riff heavy without burying its rhythm.",
+          "body": [
+            "Begin on the bridge pickup with moderate drive: Warmdrive as the core dirt, Bonsai only if a little more midrange focus helps. Reduce gain if muted attacks smear together.",
+            "Use your fretting hand to stop notes exactly where the riff demands. Heavy guitar often depends on the silence between notes as much as the notes themselves.",
+            "Record a 20-second clip and compare three things: attack, low-string definition and whether the rhythmic pulse remains steady."
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Vilified — GuitarTabsExplorer transcription",
+          "summary": "Optional written guitar tab to verify the actual song pitches and fingering; independent community transcription.",
+          "href": "https://www.guitartabsexplorer.com/cantrell-jerry/vilified-tab"
+        }
+      ]
+    },
+    {
+      "category": "Lead guitar",
+      "title": "María También",
+      "artist": "Khruangbin",
+      "objectives": [
+        "Learn riff A",
+        "Refine articulation",
+        "Play from memory"
+      ],
+      "resources": [
+        {
+          "type": "text",
+          "title": "A vocabulary study — the opening phrase",
+          "summary": "Learn a short line as melody, not just finger positions.",
+          "body": [
+            "Begin with the opening melodic phrase (Riff A). Listen for where the phrase enters, which notes carry more weight and where the line relaxes. Sing it before playing it.",
+            "Learn the pitches in short fragments from a trustworthy demonstration or transcription. Once the notes are reliable, play at half speed and preserve the spaces.",
+            "Repeat the phrase from memory and change only one rhythmic detail while keeping its contour. That is how a copied lick becomes usable vocabulary."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Touch, muting and dynamics",
+          "summary": "Practice the controlled, vocal articulation associated with Mark Speer.",
+          "body": [
+            "On your Strat, try a clean neck or middle-position sound and set the picking-hand attack fairly light. Make each note speak without relying on gain.",
+            "Practice the phrase three ways: staccato, completely connected, and as close as possible to the recorded articulation. Listen closely to where adjacent strings are muted.",
+            "Try a soft delay mix only after the clean phrase sounds accurate; the delay should not disguise uneven timing."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Build your own two-bar answer",
+          "summary": "Use the melodic contour as a songwriting prompt.",
+          "body": [
+            "Record the studied phrase once. On the next two bars, write an answer using only three or four notes.",
+            "Aim for a different ending note and a different rhythmic entrance, rather than adding speed.",
+            "Repeat the question-and-answer pair until it feels like a short musical statement. Save the answer in your Studio journal."
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Dan Hare — María También accurate tab playalong and lesson",
+          "summary": "Optional detailed video transcription and playalong, with the different riff sections demonstrated.",
+          "href": "https://www.youtube.com/watch?v=DZZoDBD4GQ8"
+        }
+      ]
+    },
+    {
+      "category": "Applied theory",
+      "title": "Dorian mode",
+      "artist": "A♭ Dorian",
+      "objectives": [
+        "Practice scale",
+        "Loop Am7–D7 shapes",
+        "Emphasize F natural"
+      ],
+      "resources": [
+        {
+          "type": "text",
+          "title": "Understand the sound — natural sixth",
+          "summary": "A♭ Dorian compared with A♭ natural minor.",
+          "body": [
+            "Dorian is a minor mode with a major sixth: 1, 2, ♭3, 4, 5, 6, ♭7. A♭ Dorian contains A♭–B♭–C♭–D♭–E♭–F–G♭.",
+            "Compared with A♭ natural minor, Dorian uses F natural rather than F♭. That one note can make a minor groove feel open or brighter without becoming major.",
+            "Play A♭ minor pentatonic first. Add F natural on the B♭ string at fret 7 (in your E♭ tuning), then contrast it with the darker F♭."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Two-chord vamp — what your shapes sound like",
+          "summary": "Use Am7 and D7 shapes to hear A♭m7–D♭7.",
+          "body": [
+            "Because your entire guitar is tuned down one semitone, an Am7 shape (x02010) sounds A♭m7, and a D7 shape (xx0212) sounds D♭7.",
+            "Loop these two shapes slowly. Solo using the notes of A♭ Dorian, especially F natural over the second chord.",
+            "End on A♭, C♭ or E♭ at the end of each two-bar phrase to hear the tonic return."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Original four-note Dorian exercise",
+          "summary": "A ready-to-play motif in E♭ standard.",
+          "body": [
+            "Play frets 5, 7, 8, then 5 on the high E♭ string. These sound A♭, B♭, C♭, A♭ in your tuning. The fret-8 note, C♭, establishes the minor quality.",
+            "Then add fret 7 on the B♭ string for F natural as a distinctive response note. Say the notes A♭, B♭, C♭ and F aloud while you play.",
+            "Build a two-bar solo by answering the four-note motif with a longer F natural."
+          ],
+          "tab": "e♭|--5--7--8--5----------------|\nb♭|--------------7-------------|"
+        },
+        {
+          "type": "link",
+          "title": "Guitar World — Dorian mode explained",
+          "summary": "Optional written guide to the interval structure and sound of Dorian.",
+          "href": "https://www.guitarworld.com/lessons/guitar-modes-lesson-2-the-dorian-mode-is-a-bittersweet-minor-mode-heres-how-it-works"
+        }
+      ]
+    },
+    {
+      "category": "Songwriting",
+      "title": "Three-note riff",
+      "artist": "Original composition",
+      "objectives": [
+        "Use low string frets 0, 3, 6",
+        "Vary rhythm",
+        "Record a variation"
+      ],
+      "resources": [
+        {
+          "type": "text",
+          "title": "Your raw material — frets 0, 3, 6",
+          "summary": "Three pitches, one strong rhythmic idea.",
+          "body": [
+            "On the low E♭ string, use open, fret 3 and fret 6: the sounding notes E♭, G♭ and A. Treat this as a color palette, not a full scale.",
+            "Play three repetitions with different rests. One version should begin on beat one; another should begin on the “and” of one; a third should leave beat one completely empty.",
+            "Write down which version makes your head move. The rhythm is the hook before any chord is added."
+          ],
+          "tab": "E♭|--0---3--6---0------6--3---|"
+        },
+        {
+          "type": "text",
+          "title": "Rhythmic displacement",
+          "summary": "Keep pitches fixed while moving the pattern.",
+          "body": [
+            "Record a one-bar loop at 90 BPM. Move the second note one eighth note later, then one eighth note earlier.",
+            "Try a two-bar pattern in which the last note falls just before the next downbeat.",
+            "Play the same material once with full ringing notes and once with short palm-muted notes. Notice how much the personality changes."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Write a complementary second guitar part",
+          "summary": "Your band has two guitars — use that creatively.",
+          "body": [
+            "Your first guitar part should remain simple and low. Invent a second part on the top two strings that enters only during the rests of the first riff.",
+            "Avoid doubling everything. A contrasting clean, higher-register response often makes a riff sound larger than another layer of distortion.",
+            "Record both parts separately and save the pair in Studio with one sentence describing what makes the two parts cooperate."
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Joe Bonamassa in Guitar World — writing heavy riffs",
+          "summary": "Optional artist-led lesson about keeping heavy guitar ideas simple and memorable.",
+          "href": "https://www.guitarworld.com/lessons/artist-lessons/joe-bonamassa-the-art-of-writing-heavy-guitar-riffs"
+        }
+      ]
+    },
+    {
+      "category": "Monthly song",
+      "title": "Never Fade",
+      "artist": "Alice in Chains",
+      "objectives": [
+        "Intro",
+        "Verse",
+        "Chorus",
+        "Solo",
+        "Complete performance"
+      ],
+      "resources": [
+        {
+          "type": "text",
+          "title": "Song map and monthly milestones",
+          "summary": "Learn the structure before perfecting every fill.",
+          "body": [
+            "Listen once and write the order of sections: intro, verse, chorus, transitions, lead moments and ending. Make a one-page roadmap.",
+            "Week 1: intro and verse; week 2: chorus and remaining rhythm; week 3: solo and fills; week 4: play the complete arrangement.",
+            "If you only have ten minutes, work on one transition rather than playing the whole song from the start."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Rhythm guitar — clean chord changes and muting",
+          "summary": "Turn the transcription into something you can play through.",
+          "body": [
+            "Identify the chord shapes or fretted figures that repeat. Practice switching from the final beat of one figure to the first beat of the next.",
+            "Keep the metronome running when switching between quiet and heavy passages. Changes in intensity should not change the tempo.",
+            "Record just the intro-to-verse and verse-to-chorus transitions until they feel automatic."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Lead guitar and the two-guitar arrangement",
+          "summary": "Separate essential melody from ornamental fills.",
+          "body": [
+            "As the lead guitarist in a four-piece band, first learn the melody or hook that listeners would notice if it disappeared. Treat extra fills as optional until the full song is solid.",
+            "Practice difficult phrases slowly over a repeating bar of the rhythm guitar. If a fill is too complex at tempo, preserve its rhythmic landing and simplify the middle.",
+            "Your end-of-month goal is one complete performance, not an error-free studio replication."
+          ]
+        },
+        {
+          "type": "link",
+          "title": "Alice in Chains — Never Fade interactive Songsterr tab",
+          "summary": "Optional community transcription for verifying the song’s actual notes; check the tuning shown by the transcription.",
+          "href": "https://www.songsterr.com/a/wsa/alice-in-chains-never-fade-tab-s516761"
+        }
+      ]
+    }
+  ]
+}
