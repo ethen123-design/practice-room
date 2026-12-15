@@ -48,6 +48,19 @@
           "title": "Vilified — GuitarTabsExplorer transcription",
           "summary": "Optional written guitar tab to verify the actual song pitches and fingering; independent community transcription.",
           "href": "https://www.guitartabsexplorer.com/cantrell-jerry/vilified-tab"
+        },
+        {
+          "type": "link",
+          "title": "Open Vilified TAB · Songsterr",
+          "summary": "Direct transcription. Confirm the guitar track and tuning.",
+          "href": "https://www.songsterr.com/a/wsa/jerry-cantrell-vilified-tab-s690151"
+        }
+      ],
+      "tabLinks": [
+        {
+          "title": "Open Vilified TAB · Songsterr",
+          "href": "https://www.songsterr.com/a/wsa/jerry-cantrell-vilified-tab-s690151",
+          "note": "Direct transcription. Confirm the guitar track and tuning."
         }
       ]
     },
@@ -96,6 +109,19 @@
           "title": "Dan Hare — María También accurate tab playalong and lesson",
           "summary": "Optional detailed video transcription and playalong, with the different riff sections demonstrated.",
           "href": "https://www.youtube.com/watch?v=DZZoDBD4GQ8"
+        },
+        {
+          "type": "link",
+          "title": "Open María También TAB · Songsterr",
+          "summary": "Electric guitar (clean) tab.",
+          "href": "https://www.songsterr.com/a/wsa/khruangbin-maria-tambien-tab-s470471"
+        }
+      ],
+      "tabLinks": [
+        {
+          "title": "Open María También TAB · Songsterr",
+          "href": "https://www.songsterr.com/a/wsa/khruangbin-maria-tambien-tab-s470471",
+          "note": "Electric guitar (clean) tab."
         }
       ]
     },
@@ -145,6 +171,19 @@
           "title": "Guitar World — Dorian mode explained",
           "summary": "Optional written guide to the interval structure and sound of Dorian.",
           "href": "https://www.guitarworld.com/lessons/guitar-modes-lesson-2-the-dorian-mode-is-a-bittersweet-minor-mode-heres-how-it-works"
+        },
+        {
+          "type": "link",
+          "title": "Oye Como Va TAB · Songsterr (Dorian example)",
+          "summary": "Dorian musical example, not a transcription of the original scale exercise.",
+          "href": "https://www.songsterr.com/a/wsa/santana-oye-como-va-tab-s61155"
+        }
+      ],
+      "tabLinks": [
+        {
+          "title": "Oye Como Va TAB · Songsterr (Dorian example)",
+          "href": "https://www.songsterr.com/a/wsa/santana-oye-como-va-tab-s61155",
+          "note": "Dorian musical example, not a transcription of the original scale exercise."
         }
       ]
     },
@@ -195,7 +234,8 @@
           "summary": "Optional artist-led lesson about keeping heavy guitar ideas simple and memorable.",
           "href": "https://www.guitarworld.com/lessons/artist-lessons/joe-bonamassa-the-art-of-writing-heavy-guitar-riffs"
         }
-      ]
+      ],
+      "tabLinks": []
     },
     {
       "category": "Monthly song",
@@ -245,7 +285,15 @@
           "summary": "Optional community transcription for verifying the song’s actual notes; check the tuning shown by the transcription.",
           "href": "https://www.songsterr.com/a/wsa/alice-in-chains-never-fade-tab-s516761"
         }
+      ],
+      "tabLinks": [
+        {
+          "title": "Open Never Fade TAB · Songsterr",
+          "href": "https://www.songsterr.com/a/wsa/alice-in-chains-never-fade-tab-s516761",
+          "note": "Jerry Cantrell lead-guitar transcription; may not include all rhythm parts."
+        }
       ]
     }
-  ]
+  ],
+  "revision": "2026-12-15-tabs-v1"
 }
