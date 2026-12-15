@@ -1,0 +1,2 @@
+THE PRACTICE ROOM v0.5
+Upload only these app files to a free HTTPS static host (e.g. GitHub Pages). Do not upload books or recordings. Open the resulting HTTPS URL in iPad Safari, Share > Add to Home Screen. Open from icon before importing books in Textbook. Test airplane mode. Keep original PDF, FB2 and audio in Apple Files; export practice data from Settings. Browser storage can be cleared. No automatic synchronization. PDF page jumps depend on browser. External lessons require internet.
