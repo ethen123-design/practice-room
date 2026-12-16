@@ -1,7 +1,7 @@
 /* The Practice Room — four user-selected spider warm-ups.
    Display the original image files, with no rewritten tab or external source labels.
    Store the images on this iPad from a local ZIP using IndexedDB.
-   Riff Quest remains a separate Technique Lab, never part of Today warm-ups.
+   Only these four private image cards are used as warm-ups.
 */
 (function(){
 'use strict';
@@ -88,7 +88,8 @@ async function show(){
  +'<div class="pr-spider-paper"><img id="pr-spider-notation" class="pr-spider-image" style="width:'+zoom+'%" src="'+activeUrl+'" alt="Original guitar spider exercise notation and tablature"></div>'
  +'<div class="pr-spider-controls"><a class="pr-spider-image-link" href="'+activeUrl+'" target="_blank" rel="noopener">Open image full size</a>'
  +'<label>Tempo (BPM) <input type="number" id="pr-spider-bpm" min="30" max="220" value="'+(state.spiderTempo?.[selected.id]||80)+'" onchange="prSpiderTempo(this.value)"></label>'
- +'<button onclick="prSpiderStart()">Start metronome</button><button onclick="stopMetro()">Stop</button></div>'
+ +'<button onclick="prSpiderStart()">Start metronome</button><button onclick="prMetroStop()">Stop</button></div>'
+ +'<p class="pr-spider-muted">Uses your time signature, subdivisions, and rhythm settings from Workbench → Metronome.</p>'
  +'<label>Practice notes<textarea rows="2" placeholder="What felt difficult?" oninput="prSpiderNote(this.value)">'+esc(state.spiderNotes?.[selected.id]||'')+'</textarea></label>';
 }
 window.prSpiderImport=async function(file){
@@ -153,20 +154,12 @@ window.prSpiderNote=function(value){
  state.spiderNotes??={};state.spiderNotes[id]=value;save();
 };
 window.prSpiderStart=function(){
- stopMetro();
  const el=document.getElementById('pr-spider-bpm');
- const bpm=Math.max(30,Math.min(220,Number(el?.value)||80));
- const globalCtx=window.AudioContext||window.webkitAudioContext;
- if(!globalCtx){alert('Audio metronome unavailable in this browser.');return}
- ctx??=new globalCtx();ctx.resume();
- let beat=0;
- function click(){
-  const o=ctx.createOscillator(),g=ctx.createGain();
-  o.frequency.value=beat++%4===0?1100:800;
-  g.gain.setValueAtTime(.13,ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.05);
-  o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.06);
+ const bpm=Math.max(30,Math.min(240,Number(el?.value)||80));
+ if(typeof window.prMetroStart!=='function'){
+  alert('Metronome is unavailable. Refresh the app while online.');
+  return;
  }
- click();timer=setInterval(click,60000/bpm);
+ window.prMetroStart(bpm);
 };
 })();
