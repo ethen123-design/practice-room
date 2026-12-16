@@ -1,21 +1,26 @@
-The Practice Room — iPad-first local guitar practice application
+THE PRACTICE ROOM — iPad-first personal guitar practice app
 
-PUBLIC SOURCE: Only application code and copyright-permitted resource links belong in this repository. Keep your private Riff Quest, Guitar Aerobics, lesson packs, books, recordings and practice data off public GitHub.
+Live site: https://ethen123-design.github.io/practice-room/PracticeRoom-iPad/
+Repository path: PracticeRoom-iPad/
 
-LIBRARIES
-1. Textbook > Guitar Theory & Licks: source-first, practical country/chicken-pickin' and rock/blues lead paths. Curated lessons from FretJam, Premier Guitar, Berklee, Guitar Compass, GuitarLicks.net; open-license books from Haus of Chords and the KU Chord Progression Handbook. Lesson descriptions and links only; third-party copyrighted lessons and tabs are not copied into this repository. Mark practised and save for later locally.
-2. Textbook > Guitar Aerobics: private 365-card image pack; original notation and TAB read directly, with tempos and notes in IndexedDB.
-3. Workbench > Technique Lab: requires privately imported Riff Quest source pack. Original source TAB and instructions, not generated substitute patterns.
-4. Optional spider warm-ups on Today: randomize from the imported source spider exercises, never Guitar Aerobics. A basic spider warm-up is the fallback if source pack unavailable.
-5. Optional general theory reference: source-faithful Pressbooks Open Music Theory v2 chapters (user-imported publisher XML).
+TODAY
+- Weekly practical guitar curriculum, with progress tracking.
+- Four user-supplied image-based spider warm-ups, imported privately via the corrected SpiderWarmups ZIP.
+- Warm-ups rotate daily. Each image is displayed without rewriting the music; there are zoom and metronome controls.
+- Warm-up image files are stored in IndexedDB on the user's iPad, not in GitHub.
 
-LICENSING / SOURCE NOTES
-Haus of Chords by dersergioni: book/website/chord data CC BY 4.0, https://github.com/dersergioni/haus-of-chords (not reproduced in this version).
-Chord Progression Handbook by Bill Matney and Brenna Niemuth: CC BY-NC 4.0 except third-party content, https://hdl.handle.net/1808/29434 (linked, not reproduced).
-Music Theory Manual: CC BY-NC-SA 4.0, rights of any third-party examples must be separately assessed.
-FretJam, Premier Guitar, Berklee, Guitar Compass: no broad redistribution license verified; use the publisher's original lesson links rather than copying original text or TAB.
+WORKBENCH
+- Advanced Web Audio metronome: 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 and 12/8; beat, eighth, sixteenth, and triplet subdivisions; straight, rock backbeat, offbeat, shuffle, gallop and two-bar clave patterns. Includes first-beat accents, volume, one-bar count-in and tap tempo.
+- The Today warm-up start/stop buttons use the same metronome engine and its current time-signature and rhythm settings.
+- Practice generator and indexed original/user exercises.
 
-OPEN THE LIVE APP
-https://ethen123-design.github.io/practice-room/PracticeRoom-iPad/
+TEXTBOOK
+- Guitar Aerobics: 365 original individually indexed practice cards, imported privately and stored on-device.
+- Guitar Theory & Licks: curated external sources with country/chicken-pickin and blues/rock practice paths. Copyrighted text and tabs are linked, not copied.
+- Optional Open Music Theory XML source-reader, requiring original publisher XML.
 
-Practice records, completed curriculum and downloaded materials remain on the user's iPad; retain backups in Apple Files.
+PRIVACY & DATA
+- User-imported books, PDFs, recordings, reference images, practice notes and musical examples are kept in IndexedDB and local storage, not committed to the public repo.
+- Original files and ZIPs should be backed up in Apple Files. Deleting Safari website data may erase local app content.
+- Old retired private drill pack entries are removed from app storage during first load of v24. This does not delete files in Apple Files.
+- The offline service worker caches public app code and updates it network-first when online.
