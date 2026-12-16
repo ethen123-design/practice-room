@@ -3,6 +3,8 @@
 (function(){
 'use strict';
 const catalog={
+ pratt:{label:'Rhythm & Lead',author:'Simon Pratt',title:'Beyond Rhythm Guitar: Riffs, Licks and Fills',place:'Rhythm & Chords',count:120,file:'PracticeRoom-RhythmLead-PRIVATE.zip'},
+ agresta:{label:'Rock Progressions',author:'Ralph Agresta',title:'Chords and Progressions for Rock Guitar',place:'Rhythm & Chords',count:88,file:'PracticeRoom-RockProgressions-PRIVATE.zip'},
  fusion:{label:'Fusion',author:'Nick Mellor',title:'100 Jazz-Rock Fusion Licks for Guitar',place:'Textbook',count:87,file:'PracticeRoom-Fusion-PRIVATE.zip'},
  neo:{label:'Neo-Soul',author:'Bence Bécsy',title:'150 Neo-Soul Guitar Licks',place:'Textbook',count:95,file:'PracticeRoom-Neo-Soul-PRIVATE.zip'},
  country:{label:'Country',author:'Johnny Hiland',title:'Authentic Country Guitar Soloing',place:'Textbook',count:88,file:'PracticeRoom-Country-PRIVATE.zip'},
@@ -24,7 +26,7 @@ const prog=(b,i)=>{state.bookProgress??={};return state.bookProgress[b+':'+i]??=
 const saved=()=>state.bookVocab??={};
 function clearUrls(root){const a=urls.get(root)||[];for(const u of a)URL.revokeObjectURL(u);urls.set(root,[])}
 function makeUrl(root,blob){const u=URL.createObjectURL(blob);const a=urls.get(root)||[];a.push(u);urls.set(root,a);return u}
-function activeRoot(place){return place==='Textbook'?'prb-textbook':'prb-workbench'}
+function activeRoot(place){return place==='Rhythm & Chords'?'prb-rhythm':place==='Textbook'?'prb-textbook':'prb-workbench'}
 function button(label,fn,active=false){return '<button class="'+(active?'primary active':'')+'" onclick="'+fn+'">'+E(label)+'</button>'}
 function call(fn,...args){return fn+'('+args.map(a=>typeof a==='number'?String(a):'&quot;'+E(a)+'&quot;').join(',')+')'}
 function tabs(place,b){
@@ -93,7 +95,7 @@ window.prBookOpen=async function(b,scroll=true){
   if(!m){target.innerHTML='<section class="prb-shell"><h2>'+E(c.title)+'</h2><p>'+E(c.author)+'</p>'+importBox(b)+'</section>';if(scroll)target.scrollIntoView({block:'start',behavior:'smooth'});return}
   const f=filters[b]??={};selection[b]=selection[b]||state.bookLast?.[b]||m.items[0].id;if(!item(m,selection[b]))selection[b]=m.items[0].id;
   const completed=m.items.filter(x=>state.bookProgress?.[b+':'+x.id]?.done).length;
-  const detail=(b==='fusion'||b==='rock')?'Chapter-indexed original source pages; examples may span pages.':'Indexed source studies retain complete original pages, including surrounding explanations and score markings.';
+  const detail=(b==='pratt'||b==='agresta')?'Topic-indexed original source passages, with all pages preserved; individual examples have not been independently cropped.':(b==='fusion'||b==='rock')?'Chapter-indexed original source pages; examples may span pages.':'Indexed source studies retain complete original pages, including surrounding explanations and score markings.';
   target.innerHTML='<section class="prb-shell"><small>PRIVATE ORIGINAL-SOURCE LIBRARY</small><h2>'+E(c.label)+'</h2><p>'+E(c.title)+' · '+E(c.author)+'</p><progress class="prb-progress" max="'+m.items.length+'" value="'+completed+'"></progress><p class="prb-muted">'+completed+' / '+m.items.length+' marked complete · '+m.pageCount+' pages. '+detail+'</p>'
   +'<div class="prb-filters"><label>Browse<select onchange="prBookFilter(&quot;'+b+'&quot;,&quot;mode&quot;,this.value)">'+opts([['studies','Indexed studies'],['pages','All original pages']],f.mode||'studies')+'</select></label>'
   +'<label>Chapter<select onchange="prBookFilter(&quot;'+b+'&quot;,&quot;chapter&quot;,this.value)">'+opts([['','All chapters'],...m.chapters.map(x=>[x.title,x.title])],f.chapter||'')+'</select></label>'
@@ -138,29 +140,30 @@ async function renderCard(b,id,scroll){
  if(scroll)target.scrollIntoView({block:'start',behavior:'smooth'});
 }
 window.prBookSourcePage=function(b,n){filters[b]??={};filters[b].mode='pages';filters[b].chapter='';filters[b].genre='';filters[b].search='';filters[b].saved=false;selection[b]='page-'+n;state.bookLast??={};state.bookLast[b]=selection[b];save();window.prBookOpen(b,false)};
-window.prBookGoto=async function(b,id){if(!catalog[b])return;const place=catalog[b].place;state.bookTab??={};state.bookTab[place]=b;state.bookLast??={};state.bookLast[b]=id;selection[b]=id;filters[b]={};save();if(page!==place)go(place);else await window.prBookOpen(b,true)};
+window.prBookGoto=async function(b,id){if(!catalog[b])return;const place=catalog[b].place;state.bookTab??={};state.bookTab[place]=b;state.bookLast??={};state.bookLast[b]=id;selection[b]=id;filters[b]={};if(place==='Rhythm & Chords'){state.prChords??={};state.prChords.tab=b;save();if(page!==place)go(place);else window.prChordSet('tab',b);return}save();if(page!==place)go(place);else await window.prBookOpen(b,true)};
+window.prBookFind=function(b,query){if(!catalog[b])return;filters[b]={search:query};const place=catalog[b].place;state.bookTab??={};state.bookTab[place]=b;if(place==='Rhythm & Chords'){state.prChords??={};state.prChords.tab=b;save();if(page!==place)go(place);else window.prChordSet('tab',b);return}save();if(page!==place)go(place);else window.prBookOpen(b,true)};
 function day(){const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}
 async function dailyCard(targetId,group,reroll=false){
  const target=el(targetId);if(!target)return;
  try{
  const list=[];
- for(const b of keys.filter(k=>group==='lick'?catalog[k].place==='Textbook':catalog[k].place==='Workbench')){
+ for(const b of keys.filter(k=>group==='rhythm'?k==='pratt':group==='lick'?catalog[k].place==='Textbook':catalog[k].place==='Workbench')){
   const m=await meta(b);if(m)for(const x of m.items){
    if(group==='lick'&&!['lick','example','page'].includes(x.kind))continue;
    if(group==='lick'&&x.kind==='page'&&b!=='fusion')continue;
-   if(group==='technique'&&!['pair','page'].includes(x.kind))continue;
+   if(group==='technique'&&!['pair','page'].includes(x.kind))continue;if(group==='rhythm'&&x.kind!=='topic')continue;
    list.push({b,x});
   }
  }
  if(!target.isConnected)return;
- if(!list.length){target.innerHTML='<p class="prb-muted">Import your private '+(group==='lick'?'genre and lick':'technique')+' book packs to start.</p>'+button(group==='lick'?'Open Textbook':'Open Workbench',call('go',group==='lick'?'Textbook':'Workbench'));return}
+ if(!list.length&&group==='rhythm'){target.innerHTML='<p class="prb-muted">Install Simon Pratt’s private pack in Rhythm &amp; Chords to enable optional rhythm studies.</p>'+button('Open Rhythm & Lead',call('prBookGoto','pratt','topic-1'));return}if(!list.length){target.innerHTML='<p class="prb-muted">Import your private '+(group==='lick'?'genre and lick':'technique')+' book packs to start.</p>'+button(group==='lick'?'Open Textbook':'Open Workbench',call('go',group==='lick'?'Textbook':'Workbench'));return}
  state.bookDaily??={};const previous=state.bookDaily[group];let pick=previous?.day===day()&&!reroll?list.find(v=>v.b===previous.b&&v.x.id===previous.id):null;
  if(!pick){const choices=reroll&&list.length>1?list.filter(v=>v.b!==previous?.b||v.x.id!==previous?.id):list;pick=choices[Math.floor(Math.random()*choices.length)];state.bookDaily[group]={day:day(),b:pick.b,id:pick.x.id};save()}
  const {b,x}=pick;target.innerHTML='<h3>'+E(x.title)+'</h3><p class="prb-muted">'+E(catalog[b].label)+' · '+E(x.chapter)+' · '+E(catalog[b].author)+'</p><div class="prb-actions">'+button('Open original TAB',call('prBookGoto',b,x.id))+button('Another '+(group==='lick'?'lick':'study'),call('prBookDailyReroll',group))+'</div>';
  }catch(e){if(target.isConnected)target.textContent='Book library unavailable. Open the relevant book tab to import a pack.'}
 }
-window.prBooksToday=function(){dailyCard('pr-book-daily-lick','lick');dailyCard('pr-book-daily-technique','technique')};
-window.prBookDailyReroll=function(group){dailyCard(group==='lick'?'pr-book-daily-lick':'pr-book-daily-technique',group,true)};
+window.prBooksToday=function(){dailyCard('pr-book-daily-lick','lick');dailyCard('pr-book-daily-technique','technique');dailyCard('pr-book-daily-rhythm','rhythm')};
+window.prBookDailyReroll=function(group){dailyCard(group==='rhythm'?'pr-book-daily-rhythm':group==='lick'?'pr-book-daily-lick':'pr-book-daily-technique',group,true)};
 window.prBooksVocabulary=async function(){
  const target=el('pr-book-vocabulary');if(!target)return;const arr=[];
  for(const [key,v] of Object.entries(saved())){if(!catalog[v.book])continue;const m=await meta(v.book);const x=m&&item(m,v.id);if(x)arr.push('<section><small>'+E(catalog[v.book].label)+' · '+E(x.chapter)+'</small><h3>'+E(x.title)+'</h3>'+button('Open original TAB',call('prBookGoto',v.book,v.id))+' '+button('Remove',call('prBookVocabRemove',v.book,v.id))+'</section>')}
