@@ -44,15 +44,26 @@ const lessons=[
 ];
 const libraryById=new Map(lessons.map(l=>[l.id,l]));
 const paths={
-country:['pg-hybrid','berklee-country','pg-intervals','pg-double-stop','pg-country-master','pg-rockers'],
-blues:['fret-minor-major','fret-chromatic','fret-blues-solo','fret-phrasing','fret-lick-learning']
+fretboard:['fret-intervals','fret-interval-chart','fret-interval-practice','fret-chord-theory','haus-chords'],
+chords:['haus-chords','fret-chord-theory','fret-sevenths','fret-extended','fret-inversions','fret-blues-chords','fret-blues-prog','fret-song-prog'],
+modes:['fret-scales','fret-modes','fret-chord-scale','fret-blues-solo'],
+blues:['fret-minor-major','fret-chromatic','fret-blues-solo','fret-phrasing','fret-lick-learning'],
+country:['pg-hybrid','berklee-country','pg-intervals','pg-double-stop','pg-country-master','pg-rockers']
+};
+const pathLabels={
+fretboard:'Intervals & fretboard',
+chords:'Chords, progressions & turnarounds',
+modes:'Modes & improvisation',
+blues:'Rock & blues licks',
+country:'Chicken pickin’ & country'
 };
 const headings={
-'Blues and lead licks':'Blues & rock lead vocabulary',
+'Intervals and fretboard shapes':'Intervals & fretboard shapes',
+'Blues and lead licks':'Blues & rock lead licks',
 'Chicken pickin’ foundations':'Chicken pickin’ — start here',
-'Country lick vocabulary':'Country lead — licks to learn',
+'Country lick vocabulary':'Country lead — licks and phrases',
 'Chords and blues progressions':'Chords, turnarounds & progressions',
-'Modes, improvisation and jazz chords':'Modes & jazz harmony'
+'Modes, improvisation and jazz chords':'Modes & jazz-colored guitar chords'
 };
 const styles=document.createElement('style');
 styles.textContent='.gl-shell{max-width:1000px;margin:12px auto 40px}.gl-shell h2,.gl-shell h3{font-family:Georgia,serif}.gl-lead{line-height:1.55;max-width:75ch}.gl-path{background:#e9dcbe;border:1px solid #ad9c79;border-radius:12px;padding:16px;margin:14px 0}.gl-path .gl-selector{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gl-path .gl-selector button{flex:1;min-width:165px}.gl-source{background:#f2e5c8;border:1px solid #bcaa88;border-radius:10px;padding:14px;margin:10px 0}.gl-source h3{margin:6px 0;font:600 1.12rem/1.3 system-ui}.gl-source p{margin:7px 0;line-height:1.55}.gl-source .gl-meta{font-size:.8rem;color:#485b48}.gl-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.gl-actions a{display:inline-block;background:#87977d;color:#223024;text-decoration:none;padding:11px 15px;border:1px solid #6f8068;border-radius:8px;font-weight:600}.gl-actions button{min-height:44px}.gl-shell .gl-group{margin:10px 0;border:1px solid #ab9f84;border-radius:10px;padding:14px}.gl-shell .gl-group summary{font-weight:700;cursor:pointer}.gl-shell .gl-copyright{font-size:.82rem;color:#485b48;max-width:82ch;line-height:1.55}';
@@ -75,15 +86,14 @@ window.prGLMove=function(delta){const tr=paths[state.glTrack||'country']||paths.
 window.prGuitarOpen=function(scroll=true){
 if(page!=='Textbook')go('Textbook');
 const target=document.getElementById('guitar-library');if(!target)return;
-const track=paths[state.glTrack]?'blues'===state.glTrack?'blues':'country':'country';
+const track=paths[state.glTrack]?state.glTrack:'fretboard';
 const path=paths[track],step=Math.max(0,Math.min(path.length-1,state.glStep?.[track]||0)),item=libraryById.get(path[step]);
 const topics=[...new Set(lessons.map(l=>l.topic))],marked=Object.values(state.glCompleted||{}).filter(Boolean).length;
-target.innerHTML='<div class="gl-shell"><small>THE PRACTICE ROOM · PRACTICAL GUITAR SCHOOL</small><h2>Guitar Theory & Licks</h2>'
-+'<p class="gl-lead">Existing lessons and original tabs from guitar teachers and publishers. Learn the material at its original source, then track what you practised here. No synthetic transcriptions or substitute textbook chapters.</p>'
+target.innerHTML='<div class="gl-shell"><small>THE PRACTICE ROOM · PRACTICAL GUITAR SCHOOL</small><h2>Guitar Theory, TAB & Licks</h2>'
++'<p class="gl-lead">Learn by playing: fretboard diagrams, chord shapes, TAB when offered, guitar licks, and audio or video demos. No staff-notation reading lessons and no rewritten course content.</p>'
 +'<div class="gl-path"><strong>Choose a practical learning path</strong><div class="gl-selector">'
-+'<button class="'+(track==='country'?'primary':'')+'" onclick="prGLTrack(\'country\')">Chicken pickin’ & country</button>'
-+'<button class="'+(track==='blues'?'primary':'')+'" onclick="prGLTrack(\'blues\')">Rock & blues lead licks</button></div>'
-+'<p class="gl-meta">One lesson at a time · step '+(step+1)+' of '+path.length+'. Sources contain their own exercises, tabs or demonstrations.</p>'
++Object.keys(paths).map(key=>'<button class="'+(track===key?'primary':'')+'" onclick="prGLTrack(&quot;'+key+'&quot;)">'+escapeHTML(pathLabels[key])+'</button>').join('')+'</div>'
++'<p class="gl-meta">One lesson at a time · step '+(step+1)+' of '+path.length+'. Lessons offer fretboard diagrams, TAB, or audio/video examples; formats vary by source.</p>'
 +sourceCard(item,true)
 +'<div class="gl-actions"><button '+(step===0?'disabled':'')+' onclick="prGLMove(-1)">Previous lesson</button><button class="primary" '+(step===path.length-1?'disabled':'')+' onclick="prGLMove(1)">Next lesson</button></div></div>'
 +'<details class="gl-group"><summary>Browse all source lessons by topic · '+lessons.length+' entries</summary>'
@@ -91,7 +101,7 @@ target.innerHTML='<div class="gl-shell"><small>THE PRACTICE ROOM · PRACTICAL GU
 +lessons.filter(l=>l.topic===topic).map(l=>sourceCard(l)).join('')+'</details>').join('')+'</details>'
 +'<details class="gl-group"><summary>My saved lessons · '+lessons.filter(l=>state.glSaved?.[l.id]).length+'</summary>'
 +(lessons.filter(l=>state.glSaved?.[l.id]).map(l=>sourceCard(l)).join('')||'<p>No saved lessons yet.</p>')+'</details>'
-+'<p class="gl-copyright">'+marked+' lessons marked practised. Links to FretJam, Premier Guitar, Berklee and other third-party courses open the original sites, which retain their copyrights. Haus of Chords is CC BY 4.0; the KU Chord Progression Handbook is CC BY-NC 4.0 (except noted third-party content). Original material has not been copied into this app. Your saved and practised markers stay on this device. E♭ standard: examples in E standard sound a semitone lower unless you retune or transpose accompaniment.</p></div>';
++'<p class="gl-copyright">'+marked+' lessons marked practised. Links to FretJam, Premier Guitar, Berklee and other third-party courses open the original sites, which retain their copyrights. Haus of Chords is CC BY 4.0; other linked publishers retain their respective rights. Original lesson material has not been copied into this app. No staff-reading requirement; some linked lessons also show notation alongside guitar diagrams, TAB or video. Your saved and practised markers stay on this device. E♭ standard: examples in E standard sound a semitone lower unless you retune or transpose accompaniment.</p></div>';
 if(scroll)target.scrollIntoView({behavior:'smooth',block:'start'});
 };
 })();
