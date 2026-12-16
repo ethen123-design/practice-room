@@ -1,7 +1,7 @@
 /* Practice Room offline shell — network-first for app code so iPad PWA updates.
    Keep private study images and all IndexedDB content untouched. */
-const CACHE='practice-room-v25-guitar-tab-first';
-const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./study-library.js','./metronome.js','./weekly-sync.js','./weekly.json','./aerobics-reader.js','./warmup.js','./jszip.min.js','./guitar-library.js'];
+const CACHE='practice-room-v26-six-book-libraries';
+const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./study-library.js','./metronome.js','./weekly-sync.js','./weekly.json','./aerobics-reader.js','./warmup.js','./jszip.min.js','./guitar-library.js','./book-library.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(CORE.map(path=>new Request(path,{cache:'reload'})));
