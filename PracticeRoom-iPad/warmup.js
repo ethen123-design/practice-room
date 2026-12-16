@@ -7,9 +7,10 @@ let warmBlobURL=null;
 function rand(n){if(!n)return 0;let a=new Uint32Array(1);if(crypto?.getRandomValues)crypto.getRandomValues(a);else a[0]=Math.floor(Math.random()*0xFFFFFFFF);return a[0]%n}
 function todayKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 async function options(){
- const result=[{key:'basic',kind:'basic',title:'1–2–3–4 · two-string spider',source:'Practice Room · validated basic warm-up'}];
+ const result=[];
  if(typeof rqPrivate!=='undefined'&&rqPrivate?.drills){for(const id of rqWarm)if(rqPrivate.drills[id])result.push({key:'rq-'+id,kind:'rq',index:id,title:rqPrivate.drills[id].title,source:'Riff Quest · original supplied TAB'})}
  if(typeof gaCount==='function'&&(await gaCount())===365){for(const n of gaWarm){let d=aerobics[n-1];if(d)result.push({key:'ga-'+n,kind:'ga',number:n,title:'Guitar Aerobics #'+n+' · '+d.t,source:'Troy Nelson · original exercise'})}}
+ if(!result.length)result.push({key:'basic',kind:'basic',title:'1–2–3–4 · two-string spider',source:'Practice Room · fallback until original exercise packs are imported'});
  return result;
 }
 async function show(){
