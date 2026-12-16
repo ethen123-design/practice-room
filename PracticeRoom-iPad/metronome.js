@@ -160,7 +160,8 @@ function schedule(engine){
   const abs=engine.step++,step=abs%stepsPerBar,bar=Math.floor(abs/stepsPerBar);
   const pulse=Math.floor(step/grid),part=step%grid,counting=!!prefs.countIn&&bar===0;
   if(part===0)paintBeat(engine,pulse,engine.nextTime,counting);
-  if((counting?part===0:hits(step,counting?bar-1:bar,m,grid)))playTone(engine,engine.nextTime,pulse,part,m,grid,counting);
+  const musicalBar=bar-(prefs.countIn?1:0);
+  if(counting?part===0:hits(step,musicalBar,m,grid))playTone(engine,engine.nextTime,pulse,part,m,grid,counting);
   // In eighth-note swing, two offbeats have a 2:1 duration when swung.
   engine.nextTime+=base;
  }
