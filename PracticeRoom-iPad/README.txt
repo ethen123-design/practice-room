@@ -16,8 +16,8 @@ WORKBENCH
 
 TEXTBOOK
 - Guitar Aerobics: 365 original individually indexed practice cards, imported privately and stored on-device.
-- Guitar Theory & Licks: curated external sources with country/chicken-pickin and blues/rock practice paths. Copyrighted text and tabs are linked, not copied.
-- Optional Open Music Theory XML source-reader, requiring original publisher XML.
+- Guitar Theory, TAB & Licks: 30 curated original-source lessons with five practical paths: intervals and fretboard; chords, progressions and turnarounds; modes and improvisation; rock and blues licks; chicken pickin’ and country. FretJam and additional publishers provide fretboard diagrams, TAB where available, playable examples, or audio/video demonstrations. Staff notation reading is not required. Copyrighted lessons remain on publisher websites.
+- The general Open Music Theory textbook and source importer have been removed. On first app launch after v25, app-local Open Music Theory imports and reading progress are cleared. Originals in Apple Files are not affected.
 
 PRIVACY & DATA
 - User-imported books, PDFs, recordings, reference images, practice notes and musical examples are kept in IndexedDB and local storage, not committed to the public repo.
