@@ -1,10 +1,44 @@
-const CACHE='practice-room-v21-four-spider-images';
+/* Practice Room offline shell — network-first for app code so iPad PWA updates.
+   Keep private study images and all IndexedDB content untouched. */
+const CACHE='practice-room-v22-spider-image-update-fix';
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./study-library.js','./technique-lab.js','./weekly-sync.js','./weekly.json','./aerobics-reader.js','./omt-native.js','./warmup.js','./jszip.min.js','./guitar-library.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('practice-room-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-const url=new URL(e.request.url);
-e.respondWith((async()=>{const c=await caches.open(CACHE);
-if(url.pathname.endsWith('/weekly.json')){try{let response=await fetch(e.request,{cache:'no-store'});if(response.ok){await c.put('./weekly.json',response.clone());return response}throw Error('feed')}catch{return await c.match('./weekly.json')||new Response('{"error":"offline"}',{status:503,headers:{'Content-Type':'application/json'}})}}
-if(e.request.mode==='navigate'){try{return await fetch(e.request)}catch{return await c.match('./index.html')||Response.error()}}
-return await c.match(e.request)||fetch(e.request)})())});
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ await cache.addAll(CORE.map(path=>new Request(path,{cache:'reload'})));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(name=>name.startsWith('practice-room-')&&name!==CACHE).map(name=>caches.delete(name)));
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const request=event.request;
+ if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;
+ const url=new URL(request.url);
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  if(url.pathname.endsWith('/weekly.json')){
+   try{
+    const response=await fetch(request,{cache:'no-store'});
+    if(!response.ok)throw Error('weekly feed unavailable');
+    await cache.put('./weekly.json',response.clone());
+    return response;
+   }catch{
+    return await cache.match('./weekly.json')||new Response('{"error":"offline"}',{status:503,headers:{'Content-Type':'application/json'}});
+   }
+  }
+  // Pages and application scripts should not be frozen at their first cached version.
+  if(request.mode==='navigate'||/\.(?:js|css|html)$/.test(url.pathname)){
+   try{
+    const response=await fetch(request,{cache:'no-store'});
+    if(!response.ok)throw Error('App shell network unavailable');
+    await cache.put(request,response.clone());
+    return response;
+   }catch{
+    return await cache.match(request,{ignoreSearch:true})||await cache.match('./index.html')||Response.error();
+   }
+  }
+  return await cache.match(request,{ignoreSearch:true})||fetch(request);
+ })());
+});
