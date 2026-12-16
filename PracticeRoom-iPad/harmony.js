@@ -8,10 +8,10 @@ const names=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const majorKeys=['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'];
 const major=[0,2,4,5,7,9,11],minor=[0,2,3,5,7,8,10],harmonic=[0,2,3,5,7,8,11];
 const formulas={major,minor,harmonic,minorPent:[0,3,5,7,10],majorPent:[0,2,4,7,9],blues:[0,3,5,6,7,10],mixolydian:[0,2,4,5,7,9,10],combined:[0,2,3,4,5,7,9,10]};
-const chordFormulas={'':[0,4,7],m:[0,3,7],dim:[0,3,6],aug:[0,4,8],sus2:[0,2,7],sus4:[0,5,7],'5':[0,7],'6':[0,4,7,9],m6:[0,3,7,9],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],m7b5:[0,3,6,10],dim7:[0,3,6,9],mMaj7:[0,3,7,11],add9:[0,4,7,2],madd9:[0,3,7,2],'9':[0,4,7,10,2],maj9:[0,4,7,11,2],m9:[0,3,7,10,2],'11':[0,4,7,10,2,5],m11:[0,3,7,10,2,5],'13':[0,4,7,10,2,5,9],m13:[0,3,7,10,2,5,9]};
+const chordFormulas={'':[0,4,7],m:[0,3,7],dim:[0,3,6],aug:[0,4,8],sus2:[0,2,7],sus4:[0,5,7],'5':[0,7],'6':[0,4,7,9],m6:[0,3,7,9],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],m7b5:[0,3,6,10],dim7:[0,3,6,9],mMaj7:[0,3,7,11],'maj7#5':[0,4,8,11],add9:[0,4,7,2],madd9:[0,3,7,2],'9':[0,4,7,10,2],maj9:[0,4,7,11,2],m9:[0,3,7,10,2],'11':[0,4,7,10,2,5],m11:[0,3,7,10,2,5],'13':[0,4,7,10,2,5,9],m13:[0,3,7,10,2,5,9]};
 function normalize(s){return String(s).replace(/♯/g,'#').replace(/♭/g,'b').replace(/𝄪/g,'##').replace(/𝄫/g,'bb').trim()}
 function pc(note){const m=normalize(note).match(/^([A-Ga-g])([#b]{0,2})$/);if(!m)throw Error('Invalid note '+note);return mod(natural[letters.indexOf(m[1].toUpperCase())]+[...m[2]].reduce((a,c)=>a+(c==='#'?1:-1),0))}
-function pretty(s){return String(s).replace(/#/g,'♯').replace(/b(?=[0-9]|$|\/)/g,'♭')}
+function pretty(s){return String(s).replace(/#/g,'♯').replace(/([A-G])b{1,2}/g,m=>m.replace(/b/g,'♭')).replace(/b(?=[0-9])/g,'♭')}
 function spell(p,letter){const i=letters.indexOf(letter);if(i<0)throw Error('Invalid letter');const d=mod(p-natural[i]+6)-6;return letter+(d>0?'#'.repeat(d):'b'.repeat(-d))}
 function scale(root,mode='major'){const offsets=formulas[mode];if(!offsets)throw Error('Unknown scale');const r=pc(root),i=letters.indexOf(normalize(root)[0].toUpperCase());return offsets.map((v,j)=>offsets.length===7?spell(mod(r+v),letters[(i+j)%7]):names[mod(r+v)])}
 const relative=k=>scale(k)[5];
