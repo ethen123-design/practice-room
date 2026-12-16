@@ -1,89 +1,125 @@
-/* Practice Room 0.9: private user-supplied Riff Quest exact drill reader plus fallback originals.
-   Inspired by the Riff Quest synchronization guide; these exercises and tabs are new arrangements,
-   not copies of their website's proprietary interactive tabs. */
+/* The Practice Room — original Riff Quest source ONLY.
+   No generated spider tablature, alternate fingerings, or rewritten lessons.
+   Full source content is provided privately by the user's imported JSON pack.
+*/
 let rqPrivate=null;
-const tlGroups=(pairs)=>pairs.flatMap(([s,fs])=>fs.map(f=>[s,String(f)]));
-const tlData=[
- {title:'Spider — shifting up the neck',category:'Spider',minutes:2,level:'Foundation',summary:'Move a compact 1–2–3–4 pattern through positions without losing the first note after the shift.',groups:[[6,[5,6,7,8]],[5,[5,6,7,8]],[6,[6,7,8,9]],[5,[6,7,8,9]]],steps:['Assign one finger to each consecutive fret. Pick down–up throughout.','After the second string, shift the entire hand by one fret without stretching your fingers.','Repeat at a volume where the first note after every shift is as clear as the last.'],watch:'If the shift clicks or hesitates, practice just the final note before the move and first note after it.'},
- {title:'Finger permutations — 1–3–2–4',category:'Spider',minutes:3,level:'Foundation',summary:'Break the automatic four-finger roll with an intentionally awkward order.',groups:[[6,[5,7,6,8]],[5,[5,7,6,8]],[4,[5,7,6,8]],[3,[5,7,6,8]]],steps:['At fret five, fingers 1, 3, 2 and 4 play frets 5, 7, 6 and 8.','Alternate the pick even if the fretting order feels backward.','On the next round, reverse the finger order: 4–2–3–1.'],watch:'Avoid lifting the pinky dramatically while the middle finger moves.'},
- {title:'Four-fret spider — all strings',category:'Spider',minutes:3,level:'Foundation',summary:'One finger per fret, six strings, one steady pulse.',groups:[[6,[5,6,7,8]],[5,[5,6,7,8]],[4,[5,6,7,8]],[3,[5,6,7,8]],[2,[5,6,7,8]],[1,[5,6,7,8]]],steps:['Play one note for each click, beginning at 50 BPM.','Let your picking hand alternate without pausing at a string crossing.','On the return trip, descend 8–7–6–5 from string 1 to 6.'],watch:'Each finger should fret immediately behind the wire rather than far behind the fret.'},
- {title:'Diagonal X — string crossing',category:'Spider',minutes:2,level:'Coordination',summary:'Travel through a diagonal shape instead of climbing one string at a time.',notes:[[6,5],[5,6],[4,7],[3,8],[3,5],[4,6],[5,7],[6,8],[6,6],[5,7],[4,8],[3,9]],steps:['Keep the picking motion as small as possible between string changes.','Pay special attention to the direction reversal in the middle of the figure.','Try the pattern with every stroke alternate-picked, then repeat with a lighter attack.'],watch:'If unwanted strings ring, rest the fretting-hand index lightly against nearby strings.'},
- {title:'Skipping spider — wide jumps',category:'String skipping',minutes:2,level:'Coordination',summary:'Maintain a fretting pattern while the pick jumps past adjacent strings.',groups:[[6,[5,6,7,8]],[4,[5,6,7,8]],[2,[5,6,7,8]],[5,[6,7,8,9]],[3,[6,7,8,9]],[1,[6,7,8,9]]],steps:['Stop after every string jump to check that the skipped string is silent.','Use down–up strokes through the entire pattern; do not reset on each new string.','Keep the wrist relaxed and practice at half your ordinary spider tempo.'],watch:'Your pick should travel past the unused string without striking or scraping it.'},
- {title:'Permutation switch — copy the cell',category:'Chromatic',minutes:2,level:'Coordination',summary:'Alternate a straightforward four-note cell with a scrambled one.',groups:[[6,[5,6,7,8]],[5,[5,7,6,8]],[4,[5,6,7,8]],[3,[5,7,6,8]],[2,[5,6,7,8]]],steps:['Make each four-note group occupy exactly one bar in 4/4.','Play both patterns at precisely the same volume and timing.','Accent only the first note of each group, without squeezing the pick.'],watch:'The scrambled group often rushes. Keep listening to the click.'},
- {title:'Chromatic speed bursts',category:'Chromatic',minutes:2,level:'Speed bursts',summary:'Brief fast figures followed by silence, not continuous forced speed.',notes:[[6,5],[6,6],[6,7],[6,8],[0,'–'],[0,'–'],[5,5],[5,6],[5,7],[5,8],[0,'–'],[0,'–'],[4,8],[4,7],[4,6],[4,5]],steps:['Play a four-note group with a clean down–up–down–up sequence.','Rest for the same amount of time; release tension during the rest.','Repeat the burst three times cleanly before increasing by 4 BPM.'],watch:'A sloppy burst is a signal to reduce tempo, not to try harder.'},
- {title:'Legato spider — pick once',category:'Legato',minutes:4,level:'Legato',summary:'Make the fretting hand produce most of the sound.',groups:[[6,['5','6h','7h','8h','7p','5p']],[5,['5','6h','7h','8h','7p','5p']],[4,['5','6h','7h','8h','7p','5p']]],steps:['Pick only the first note on each string; hammer the next three frets.','Pull off with a tiny downward release, not a lift straight away.','Match the picked note’s volume to every hammered and pulled note.'],watch:'The hammer-ons should come from controlled finger motion, not wrist tension.'},
- {title:'Legato scale run',category:'Legato',minutes:2,level:'Legato',summary:'Cross strings while keeping a fluid three-note-per-string pulse.',groups:[[6,['5','7h','8h']],[5,['5','7h','8h']],[4,['5','7h','9h']],[3,['5','7h','9h']],[2,['5','6h','8h']],[1,['5','7h','8h']]],steps:['This original shape is based around an A-minor fingering (sounds A♭ minor on your guitar).','Pick the first note on each string and hammer the following notes.','Set a metronome and make every three-note group occupy the same duration.'],watch:'Do not accidentally accelerate on the easy string and drag on the hard one.'},
- {title:'Legato trills',category:'Legato',minutes:3,level:'Legato',summary:'Small, even hammer–pull cycles on the same two frets.',groups:[[1,['5','7h','5p','7h','5p','7h','5p']],[2,['5','8h','5p','8h','5p','8h','5p']],[3,['5','7h','5p','7h','5p']]],steps:['Pick the first note of a string once, then trill without further picking.','Use short bursts of four or six hammer–pull cycles.','Rest between rounds and alternate finger pairs (1–3, 1–4, then 2–4).'],watch:'Stop before volume collapses; equal notes matter more than duration.'},
- {title:'Legato continuous flow',category:'Legato',minutes:2,level:'Fluid phrasing',summary:'Connect descending and ascending figures without dead space between strings.',groups:[[6,['5','7h','8h']],[5,['5','7h','8h']],[4,['5','7h','9h']],[3,['9','7p','5p']],[4,['9','7p','5p']],[5,['8','7p','5p']]],steps:['Use one pick stroke per string. Hammer upward and pull downward through the same phrase.','Listen specifically to the first note on every new string.','When even at 60 BPM, accent every third note instead of each string change.'],watch:'If one string goes quiet, isolate its crossing instead of repeating the whole run.'},
- {title:'Alternate picking — cross-string',category:'Cross-string',minutes:3,level:'Picking',summary:'Maintain strict alternate picking through changing numbers of notes per string.',groups:[[6,[5,8]],[5,[5,7]],[4,[5,7]],[3,[5,7]],[2,[5,8]],[1,[5,8]],[2,[8,5]],[3,[7,5]]],steps:['Begin with two notes per string in an A-minor pentatonic fingering.','Track whether your string crossing happens after a downstroke or upstroke.','Repeat starting with an upstroke to expose the other crossing direction.'],watch:'If your pick resets at a string change, slow down until the alternation becomes automatic.'},
- {title:'String skipping — two per string',category:'String skipping',minutes:1,level:'Foundation',summary:'Two notes per string with a deliberate silent string between each pair.',groups:[[6,[5,7]],[4,[5,7]],[2,[5,8]],[4,[7,5]],[6,[7,5]]],steps:['Play two notes on string six, then leap directly to string four.','Skip string three to reach string two, then reverse.','Mute each skipped string with relaxed contact from either hand.'],watch:'A brushed skipped string means the picking path is too wide.'},
- {title:'Pinky-led descending groups',category:'Cross-string',minutes:2,level:'Finger independence',summary:'Reverse your usual finger sequence by letting the pinky lead.',groups:[[6,[8,7,6,5]],[5,[8,7,6,5]],[4,[8,7,6,5]],[3,[8,6,7,5]]],steps:['Start every group cleanly with the pinky at fret eight.','Keep the pinky curved without locking the middle joint.','On the last group, change the order slightly to challenge coordination.'],watch:'Focus on clear attack, not how hard you can press.'},
- {title:'Metronome gap test',category:'Timing',minutes:3,level:'Internal pulse',summary:'Eight clicked beats, four silent beats, then the click returns.',groups:[[6,[5,5,5,5,5,5,5,5]],[6,[5,5,5,5]]],steps:['Start the click. Play steady quarter notes for two bars.','When the metronome becomes silent for one bar, keep playing at exactly the same pulse.','Listen to the returning click and judge whether your next downbeat landed in time.'],watch:'This version checks timing by ear; it does not use your microphone or claim to score milliseconds.'}
-];
-function tlEvents(d){return d.notes?d.notes.map(([s,n])=>[s,String(n)]):tlGroups(d.groups)}
-function tlTab(i){const a=tlEvents(tlData[i]);const labels=['e♭','b♭','g♭','d♭','a♭','E♭'];return labels.map((label,k)=>label.padEnd(3,' ')+'|'+a.map(([string,n],j)=>string===6-k?String(n).padStart(4,'-')+'-':'-----').join('')+'|').join('\n')}
-function rqValidate(p){return Boolean(p&&p.format==='practice-room-riffquest-exact'&&p.version===1&&Array.isArray(p.drills)&&p.drills.length>=1&&p.drills.length<=15&&p.drills.every((d,i)=>d.number===i+1&&typeof d.title==='string'&&typeof d.tab==='string'&&d.tab.split('\n').length===6&&Array.isArray(d.steps)&&d.steps.length>0))}
-async function rqImport(f){if(!f)return;try{const p=JSON.parse(await f.text());if(!rqValidate(p))throw Error('This is not a valid Practice Room Riff Quest pack.');await put({id:'riffquest-source-pack-v1',name:'Riff Quest private source pack',blob:new Blob([JSON.stringify(p)],{type:'application/json'})});rqPrivate=p;render();if(page==='Workbench'){let el=document.querySelector('#main details');if(el)el.open=true;tlRender(0,'lab')}alert('Imported '+p.drills.length+' Riff Quest exercises privately. Select any drill in Technique Lab to see its original tab and instructions.')}catch(e){alert('Import failed: '+e.message)}}
-async function rqLoad(){try{const a=await files();const x=a.find(x=>x.id==='riffquest-source-pack-v1');if(!x)return;let p=JSON.parse(await x.blob.text());if(!rqValidate(p))return;rqPrivate=p;if(page==='Workbench')render();else if(page==='Today'&&typeof warmupRender==='function')warmupRender()}catch(e){console.warn('Riff Quest pack not available:',e)}}
-function rqDrop(){if(!confirm('Use original Practice Room drills instead of the private Riff Quest tabs? Your practice progress will stay.'))return;rqPrivate=null;render()}
+const rqSourceURL='https://riff.quest/guitar-speed-hand-synchronization-exercises#spider-exercises-the-foundation';
+const rqCourtesy='<p class="rq-credit"><strong>Courtesy of <a href="'+rqSourceURL+'" target="_blank" rel="noopener noreferrer">Riff Quest</a></strong> · <a href="'+rqSourceURL+'" target="_blank" rel="noopener noreferrer">View the original guitar speed & hand synchronization guide</a></p>';
+function rqValidate(p){
+ return !!(p && p.format==='practice-room-riffquest-exact' && p.version===1 &&
+ Array.isArray(p.drills) && p.drills.length===14 &&
+ p.drills.every((d,i)=>d.number===i+1 && typeof d.title==='string' &&
+ typeof d.tab==='string' && d.tab.split('\n').length===6 &&
+ Array.isArray(d.steps) && d.steps.length>0));
+}
+async function rqImport(f){
+ if(!f)return;
+ try{
+  const p=JSON.parse(await f.text());
+  if(!rqValidate(p))throw Error('Please select the original 14-drill PracticeRoom-RiffQuest-PRIVATE.json file.');
+  await put({id:'riffquest-source-pack-v1',name:'Riff Quest private source pack',blob:new Blob([JSON.stringify(p)],{type:'application/json'})});
+  rqPrivate=p;
+  render();
+  if(page==='Workbench'){
+   const details=document.getElementById('rq-technique-lab');
+   if(details)details.open=true;
+   tlRender(0,'lab');
+  }
+  if(page==='Today'&&typeof warmupRender==='function')warmupRender();
+  alert('Original Riff Quest pack imported. The exact supplied tabs and instructions are available inside Technique Lab.');
+ }catch(e){alert('Riff Quest import failed: '+e.message)}
+}
+async function rqLoad(){
+ try{
+  const library=await files();
+  const item=library.find(x=>x.id==='riffquest-source-pack-v1');
+  if(!item){rqPrivate=null;return}
+  const p=JSON.parse(await item.blob.text());
+  if(!rqValidate(p)){rqPrivate=null;return}
+  rqPrivate=p;
+  if(page==='Workbench')render();
+  if(page==='Today'&&typeof warmupRender==='function')warmupRender();
+ }catch(e){rqPrivate=null;console.warn('Original Riff Quest source pack unavailable',e)}
+}
 function tlHome(){
- const loaded=!!rqPrivate;
- const choices=loaded?'<label>Choose a Riff Quest drill <select id="drillpick" onchange="tlRender(+this.value,\'lab\')">'+rqPrivate.drills.map((d,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(d.title)+'</option>').join('')+'</select></label><div id="lab"></div><p><button onclick="tlRender(+document.getElementById(\'drillpick\').value,\'lab\')">Open selected drill</button></p>':'<p class="muted">The 14 original drills require your private Riff Quest source pack. The former Practice Room substitutes had incorrect / misleading fret and technique notation and are no longer shown.</p>';
- return '<section><details><summary><strong>Technique Lab · '+(loaded?'14 original Riff Quest drills':'Import original Riff Quest drills')+'</strong></summary>'
-  +'<p>'+ (loaded?'Original tablature, descriptions and practice instructions from the material you supplied.':'Import your private source pack to read the original tabs and drill instructions inside the app.')+'</p>'
-  +'<section><strong>'+(loaded?'Original pack installed':'Import exact Riff Quest lessons')+'</strong><p class="muted">'+(loaded?'The uploaded source has drills 1–14; its last section describes a tempo method, not a complete drill 15.':'Choose PracticeRoom-RiffQuest-PRIVATE.json from Apple Files. Your source material stays on this device.')+'</p><input type="file" accept=".json,application/json" aria-label="Import Riff Quest source pack" onchange="rqImport(this.files[0])"></section>'
-  +choices+'<details><summary>Separate Practice Room timing drill</summary><p>This is an original open-string time-feel exercise, not part of the uploaded Riff Quest tabs.</p><div id="timing-extra"></div><button onclick="tlRender(14,\'timing-extra\')">Open timing test</button></details>'
-  +'</details></section>';
+ const ready=!!rqPrivate;
+ const choose=ready
+  ? '<label>Select an original drill <select id="drillpick" onchange="tlRender(+this.value,\'lab\')">'+rqPrivate.drills.map((d,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(d.title)+'</option>').join('')+'</select></label><div id="lab"></div><p><button onclick="tlRender(+document.getElementById(\'drillpick\').value,\'lab\')">Open original drill</button></p>'
+  : '<p><strong>Import the original Riff Quest pack to view exercises.</strong> No replacement spider tabs will be shown.</p>';
+ return '<section><details id="rq-technique-lab"><summary><strong>Technique Lab · Riff Quest original tabs'+(ready?' (14 drills)':'')+'</strong></summary>'
+   +rqCourtesy+'<p>The notation and instructions come from the text you provided. The app displays the source verbatim without added fingering interpretations or reconstructed tabs.</p>'
+   +'<label>Import or replace private Riff Quest pack <input type="file" accept=".json,application/json" aria-label="Import original Riff Quest exercise file" onchange="rqImport(this.files[0])"></label>'
+   +choose+'</details></section>';
 }
-function tlSafeSpider(){
- const tab=['e♭|----------------------|','b♭|----------------------|','g♭|----------------------|','d♭|----------------------|','a♭|------------5-6-7-8--|','E♭|----5-6-7-8----------|'].join('\n');
- return '<section class="tl-card"><small>PRACTICE ROOM · VALIDATED BASIC WARM-UP</small><h3>1–2–3–4: two strings</h3><p>Start with your index finger at fret 5 on the low E♭ string. Play frets 5–6–7–8 using fingers 1–2–3–4, then repeat exactly on the A♭ string. This short warm-up is original and is <strong>not</strong> a substitute for the Riff Quest source drills.</p>'
- +'<p><strong>Fingering:</strong> index 1 = fret 5 · middle 2 = fret 6 · ring 3 = fret 7 · pinky 4 = fret 8.</p><p><strong>Pick:</strong> down, up, down, up on each string. Four notes per beat when using sixteenths, or one note per click when beginning.</p>'
- +'<div class="tl-tab-wrap"><pre class="tl-tab" style="white-space:pre;overflow-x:auto">'+esc(tab)+'</pre></div><p>Repeat on the remaining strings if desired. Keep every note audible and all fingers relaxed.</p></section>';
+function rqGo(i,targetId){
+ if(!rqPrivate?.drills?.[i])return;
+ const pick=document.getElementById('drillpick');
+ if(pick)pick.value=String(i);
+ tlRender(i,targetId);
+ document.getElementById(targetId)?.scrollIntoView({block:'start',behavior:'smooth'});
 }
-function tlFingerGuide(i){
- if(i===0)return 'For each four-fret ascending cell, use index (1), middle (2), ring (3), pinky (4), starting with the lowest fret in that cell. Reset the four-finger position as the source tab shifts. Descending cells reverse the order.';
- if(i===1||i===2||i===4||i===5)return 'When a four-fret cell ascends consecutively, use fingers 1–2–3–4 (index–middle–ring–pinky). Where the fret order differs, follow the tab pitches and assign fingers deliberately; fret numbers are not finger numbers.';
- if(i===3)return 'The diagonal X crosses strings while shifting fret positions. The numbers shown are frets, not finger identifiers. It is NOT a repeated 1–2–3–4 fingering sequence; isolate one diagonal movement at a time.';
- return 'Numbers in tablature identify frets, not fingers. Follow the original source instructions for picking/legato and choose a fingering that keeps the intended motion clean.';
-}
-function rqTabMeasures(tab){const rows=tab.split('\n').map(s=>s.split('|'));let count=(rows[0]?.length||2)-2;return '<div class="rq-measure-grid">'+Array.from({length:count},(_,i)=>'<div class="rq-measure"><small>MEASURE '+(i+1)+'</small><pre class="tl-tab" style="white-space:pre;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch">'+esc(rows.map(r=>r[0]+'|'+r[i+1]+'|').join('\n'))+'</pre></div>').join('')+'</div>'}
-function rqGo(i,targetId){if(i<0||i>=(rqPrivate?.drills.length||0))return;let pick=document.getElementById('drillpick');if(pick)pick.value=String(i);tlRender(i,targetId);document.getElementById(targetId)?.scrollIntoView({block:'start',behavior:'smooth'})}
 function tlRender(i,targetId){
  i=Number(i)||0;
- let el=document.getElementById(targetId);if(!el)return;
- if(i===14){
-  let p=state.tlProgress?.[14]||{},b=p.bpm||60;
-  el.innerHTML='<div class="tl-card"><small>PRACTICE ROOM ORIGINAL · INTERNAL TIME-FEEL</small><h3>Metronome gap test</h3><p>Play quarter notes on the open low E♭ string (no fretting-hand pattern). Hear eight clicks, then play through four silent beats. The click returns on the next bar. Focus on your internal pulse, not fret speed.</p><p><strong>Notation:</strong> E♭|0—0—0—0—|0—0—0—0—|0—0—0—0—| (bars 1–2 audible; bar 3 silent)</p>'
-  +'<div class="tl-controls"><label>BPM <input type="number" min="30" max="180" id="tl-bpm-'+esc(targetId)+'" value="'+esc(b)+'" onchange="tlSetTempo(14,this.value)"></label><button onclick="tlClickStart(14,\''+esc(targetId)+'\')">Start gap metronome</button><button onclick="tlClickStop()">Stop</button></div>'
-  +'<label>Notes<textarea rows="2" oninput="tlNote(14,this.value)">'+esc(p.note||'')+'</textarea></label></div>';return;
- }
+ const el=document.getElementById(targetId);
+ if(!el)return;
  if(!rqPrivate?.drills?.[i]){
-  el.innerHTML='<section class="tl-card"><h3>Import the original Riff Quest drill pack</h3><p>The original Practice Room fallback tabs for these exercises were inaccurate, so they have been disabled rather than presented as useful instruction.</p><p>Open Workbench → Technique Lab and import PracticeRoom-RiffQuest-PRIVATE.json from Apple Files. No website visit is required afterward.</p></section>';return;
+  el.innerHTML='<section><h3>Original Riff Quest drill not imported</h3><p>Please import the source pack in Workbench → Technique Lab. The Practice Room will not replace it with invented tabs.</p>'+rqCourtesy+'</section>';
+  return;
  }
  const d=rqPrivate.drills[i],p=state.tlProgress?.[i]||{},min=d.minBpm||30,max=d.maxBpm||220,b=Math.max(min,Math.min(max,p.bpm||60));
- const overview=[d.subtitle,d.explanation].filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join('');
- el.innerHTML='<div class="tl-card"><small>RIFF QUEST ORIGINAL · DRILL '+(i+1)+' OF '+rqPrivate.drills.length+' · '+esc(d.minutes)+' MIN</small><h3>'+esc(d.title)+'</h3>'+overview
-  +'<div class="ga-chips"><span class="ga-chip">'+esc(d.level)+'</span><span class="ga-chip">'+esc(min)+'–'+esc(max)+' BPM</span><span class="ga-chip">Source string labels: EADGBE</span></div>'
-  +'<p><strong>Finger key:</strong> 1 = index · 2 = middle · 3 = ring · 4 = pinky. <strong>The tab numbers are fret numbers.</strong></p>'
-  +'<p>'+esc(tlFingerGuide(i))+'</p>'
-  +'<p class="muted">Exact notation from your uploaded Riff Quest text. Read top line to bottom (high e to low E), and left to right in time. Use the same frets on your E♭-tuned guitar; sounding pitches are a semitone lower.</p>'
-  +'<div class="tl-tab-wrap"><pre class="tl-tab" aria-label="Exact source guitar TAB" style="white-space:pre;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(11px,1.7vw,14px);line-height:1.7">'+esc(d.tab)+'</pre></div>'
-  +'<details><summary>Optional per-measure view</summary>'+rqTabMeasures(d.tab)+'</details>'
-  +'<h4>Original practice instructions</h4><ol>'+d.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'
-  +'<div class="tl-controls"><label>Tempo <input type="number" min="'+esc(min)+'" max="'+esc(max)+'" id="tl-bpm-'+esc(targetId)+'" value="'+esc(b)+'" onchange="tlSetTempo('+i+',this.value)"> BPM</label><button onclick="tlClickStart('+i+',\''+esc(targetId)+'\')">Start metronome</button><button onclick="tlClickStop()">Stop</button></div>'
-  +'<div class="tl-controls"><button onclick="tlClean('+i+',\''+esc(targetId)+'\')">Clean repetition ('+(p.streak||0)+'/3)</button><button onclick="tlSlow('+i+',\''+esc(targetId)+'\')">Reduce 10 BPM</button></div>'
-  +'<p class="muted">Best clean tempo: '+(p.best||'—')+' BPM · Total clean runs: '+(p.runs||0)+'. Three clean runs raise tempo by 4 BPM.</p>'
-  +'<label>Practice notes<textarea rows="2" oninput="tlNote('+i+',this.value)">'+esc(p.note||'')+'</textarea></label>'
-  +'<div class="tl-controls"><button '+(i===0?'disabled':'')+' onclick="rqGo('+(i-1)+',\''+esc(targetId)+'\')">Previous drill</button><button '+(i===rqPrivate.drills.length-1?'disabled':'')+' onclick="rqGo('+(i+1)+',\''+esc(targetId)+'\')">Next drill</button></div></div>';
+ const desc=[d.subtitle,d.explanation].filter(Boolean).map(text=>'<p>'+esc(text)+'</p>').join('');
+ el.innerHTML='<article class="tl-card"><small>ORIGINAL RIFF QUEST · DRILL '+esc(d.number)+' OF '+rqPrivate.drills.length+'</small>'
+ +'<h3>'+esc(d.title)+'</h3>'+rqCourtesy
+ +'<p class="muted">'+esc(d.level)+' · '+esc(d.minutes)+' min · '+esc(min)+'–'+esc(max)+' BPM</p>'
+ +desc
+ +'<h4>Original plain-text tablature</h4>'
+ +'<div class="tl-tab-wrap" style="max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #9d9b85;border-radius:8px;padding:12px;background:#f4e9cf">'
+ +'<pre class="tl-tab" aria-label="Verbatim Riff Quest source tablature" style="white-space:pre;overflow:visible;width:max-content;min-width:100%;margin:0;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0;tab-size:4">'+esc(d.tab)+'</pre></div>'
+ +'<p class="muted">The source tab is preserved character for character. Swipe horizontally to read its full width.</p>'
+ +'<h4>Original practice instructions</h4><ol>'+d.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>'
+ +'<details><summary>Practice tools (The Practice Room)</summary>'
+ +'<div class="tl-controls"><label>Tempo <input type="number" min="'+min+'" max="'+max+'" id="tl-bpm-'+esc(targetId)+'" value="'+b+'" onchange="tlSetTempo('+i+',this.value)"> BPM</label>'
+ +'<button onclick="tlClickStart('+i+',\''+esc(targetId)+'\')">Start metronome</button><button onclick="tlClickStop()">Stop</button></div>'
+ +'<div class="tl-controls"><button onclick="tlClean('+i+',\''+esc(targetId)+'\')">Clean repetition ('+(p.streak||0)+'/3)</button>'
+ +'<button onclick="tlSlow('+i+',\''+esc(targetId)+'\')">Reduce 10 BPM</button></div>'
+ +'<p class="muted">Best clean tempo: '+(p.best||'—')+' BPM · Clean runs: '+(p.runs||0)+'</p>'
+ +'<label>Private practice notes<textarea rows="3" oninput="tlNote('+i+',this.value)">'+esc(p.note||'')+'</textarea></label></details>'
+ +'<div class="tl-controls"><button '+(i===0?'disabled':'')+' onclick="rqGo('+(i-1)+',\''+esc(targetId)+'\')">Previous drill</button>'
+ +'<button '+(i===rqPrivate.drills.length-1?'disabled':'')+' onclick="rqGo('+(i+1)+',\''+esc(targetId)+'\')">Next drill</button></div></article>';
 }
-function tlSetTempo(i,v){state.tlProgress??={};let p=state.tlProgress[i]??={};p.bpm=Math.max(rqPrivate?.drills?.[i]?.minBpm||30,Math.min(rqPrivate?.drills?.[i]?.maxBpm||220,Number(v)||60));p.streak=0;save()}
-function tlClean(i,id){state.tlProgress??={};let p=state.tlProgress[i]??={};p.runs=(p.runs||0)+1;p.streak=(p.streak||0)+1;let was=p.bpm||60;p.best=Math.max(p.best||0,was);if(p.streak>=3){p.bpm=Math.min(rqPrivate?.drills?.[i]?.maxBpm||220,was+4);p.streak=0}save();tlRender(i,id)}
-function tlSlow(i,id){state.tlProgress??={};let p=state.tlProgress[i]??={};p.bpm=Math.max(rqPrivate?.drills?.[i]?.minBpm||30,(p.bpm||60)-10);p.streak=0;save();tlRender(i,id)}
-function tlNote(i,value){state.tlProgress??={};let p=state.tlProgress[i]??={};p.note=value;save()}
+function tlSetTempo(i,v){
+ state.tlProgress??={};const p=state.tlProgress[i]??={};const d=rqPrivate?.drills?.[i];
+ p.bpm=Math.max(d?.minBpm||30,Math.min(d?.maxBpm||220,Number(v)||60));p.streak=0;save();
+}
+function tlClean(i,targetId){
+ state.tlProgress??={};let p=state.tlProgress[i]??={};let bpm=p.bpm||60;
+ p.runs=(p.runs||0)+1;p.streak=(p.streak||0)+1;p.best=Math.max(p.best||0,bpm);
+ if(p.streak>=3){p.bpm=Math.min(rqPrivate?.drills?.[i]?.maxBpm||220,bpm+4);p.streak=0}
+ save();tlRender(i,targetId);
+}
+function tlSlow(i,targetId){
+ state.tlProgress??={};let p=state.tlProgress[i]??={};
+ p.bpm=Math.max(rqPrivate?.drills?.[i]?.minBpm||30,(p.bpm||60)-10);p.streak=0;save();tlRender(i,targetId);
+}
+function tlNote(i,text){state.tlProgress??={};const p=state.tlProgress[i]??={};p.note=text;save()}
 function tlClickStop(){stopMetro()}
-function tlClickStart(i,id){stopMetro();let p=state.tlProgress?.[i]||{};let bpm=Math.max(30,Math.min(220,Number(document.getElementById('tl-bpm-'+id)?.value)||p.bpm||60)),beat=0;ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();function click(){let n=beat++,silent=i===14&&n%12>=8;if(silent)return;let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=n%4===0?1160:820;g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.065);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.07)}click();timer=setInterval(click,60000/bpm)}
-
-function tlJump(i){go('Workbench');let details=document.querySelector('#main details');if(details)details.open=true;let pick=document.getElementById('drillpick');if(pick)pick.value=i;tlRender(i,'lab');document.getElementById('lab')?.scrollIntoView({block:'start',behavior:'smooth'})}
-
-// Load user-supplied private source pack when the local library becomes available.
+function tlClickStart(i,targetId){
+ stopMetro();
+ const d=rqPrivate?.drills?.[i],p=state.tlProgress?.[i]||{};
+ const bpm=Math.max(d?.minBpm||30,Math.min(d?.maxBpm||220,Number(document.getElementById('tl-bpm-'+targetId)?.value)||p.bpm||60));
+ ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+ let beat=0;
+ function click(){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=(beat++%4===0)?1120:840;
+  g.gain.setValueAtTime(.12,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.055);
+  o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.065);
+ }
+ click();timer=setInterval(click,60000/bpm);
+}
+function tlJump(i){
+ go('Workbench');const details=document.getElementById('rq-technique-lab');if(details)details.open=true;
+ const pick=document.getElementById('drillpick');if(pick)pick.value=String(i);
+ tlRender(i,'lab');document.getElementById('lab')?.scrollIntoView({block:'start',behavior:'smooth'});
+}
