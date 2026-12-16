@@ -16,7 +16,8 @@ async function rqImport(f){
  if(!f)return;
  try{
   const p=JSON.parse(await f.text());
-  if(!rqValidate(p))throw Error('Please select the original 14-drill PracticeRoom-RiffQuest-PRIVATE.json file.');
+  if(p?.format==='practice-room-spider-warmups-private')throw Error('This is the separate spider warm-up manifest. For the four image exercises, go to TODAY and import SpiderWarmups-PRIVATE.zip, not this JSON file.');
+  if(!rqValidate(p))throw Error('This field accepts only the original 14-drill PracticeRoom-RiffQuest-PRIVATE.json. To import the new spider images, go to TODAY and choose SpiderWarmups-PRIVATE.zip.');
   await put({id:'riffquest-source-pack-v1',name:'Riff Quest private source pack',blob:new Blob([JSON.stringify(p)],{type:'application/json'})});
   rqPrivate=p;
   render();
@@ -48,6 +49,7 @@ function tlHome(){
   : '<p><strong>Import the original Riff Quest pack to view exercises.</strong> No replacement spider tabs will be shown.</p>';
  return '<section><details id="rq-technique-lab"><summary><strong>Technique Lab · Riff Quest original tabs'+(ready?' (14 drills)':'')+'</strong></summary>'
    +rqCourtesy+'<p>The notation and instructions come from the text you provided. The app displays the source verbatim without added fingering interpretations or reconstructed tabs.</p>'
+   +'<p><strong>This is the Riff Quest drill importer only.</strong> For your four image-based spider warm-ups, go to <button onclick="go(&quot;Today&quot;)">Today</button> and import <strong>SpiderWarmups-PRIVATE.zip</strong>.</p>'
    +'<label>Import or replace private Riff Quest pack <input type="file" accept=".json,application/json" aria-label="Import original Riff Quest exercise file" onchange="rqImport(this.files[0])"></label>'
    +choose+'</details></section>';
 }
