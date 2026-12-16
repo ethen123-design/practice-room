@@ -12,9 +12,10 @@ const warmups=[
  {id:'spider-4',title:'Spider',name:'spider_warmup_3_teacherofguitar.png'}
 ];
 const key='spider-warmup-img:';
+const IMAGE_REVISION='corrected-crop-2026-12-16';
 let activeUrl=null, requestToken=0;
 const style=document.createElement('style');
-style.textContent='.pr-spider-image{display:block;max-width:100%;width:auto;height:auto;margin:0 auto;object-fit:contain}.pr-spider-paper{border:1px solid #a9a084;background:#fff;padding:9px;border-radius:9px;max-width:100%;overflow-x:auto}.pr-spider-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}.pr-spider-controls button{min-height:44px}.pr-spider-image-link{font-size:.9rem}.pr-spider-muted{opacity:.8;font-size:.92rem}';
+style.textContent='.pr-spider-image{display:block;max-width:none;width:100%;height:auto;margin:0;object-fit:contain}.pr-spider-paper{border:1px solid #a9a084;background:#fff;padding:9px;border-radius:9px;max-width:100%;overflow-x:auto}.pr-spider-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}.pr-spider-controls button{min-height:44px}.pr-spider-image-link{font-size:.9rem}.pr-spider-muted{opacity:.8;font-size:.92rem}.pr-spider-reimport{margin:12px 0;padding:12px;border:1px solid #b49f75;border-radius:8px;background:#e9dcbe}.pr-spider-zoom-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0}';
 document.head.appendChild(style);
 function choose(n){
  if(n<=1)return 0;
@@ -61,7 +62,7 @@ async function show(){
  if(token!==requestToken||!document.getElementById('warm'))return;
  if(!options.length){
   cleanupURL();
-  head.innerHTML='<h3>Four spider warm-ups</h3><p>Import your SpiderWarmups-PRIVATE.zip file once to display the exact exercise images directly here. No rewritten tabs.</p>'+chooser();
+  head.innerHTML='<h3>Four spider warm-ups</h3><p>Import your SpiderWarmups-PRIVATE-CORRECTED.zip file once to display the exact exercise images directly here. No rewritten tabs.</p>'+chooser();
   body.innerHTML='<p class="pr-spider-muted">The exercise images stay on this device and are available offline after import.</p>';
   return;
  }
@@ -72,7 +73,9 @@ async function show(){
  }
  head.innerHTML='<h3>'+esc(selected.title)+'</h3>'
  +'<div class="pr-spider-controls"><button onclick="prSpiderDifferent()">Different spider warm-up</button>'
- +'<details><summary>Replace warm-up images</summary>'+chooser()+'</details></div>';
+ +(state.spiderImageRevision!==IMAGE_REVISION
+   ?'<div class="pr-spider-reimport"><strong>Image correction available:</strong> the first image pack cropped the final measure of Spider. Import <strong>SpiderWarmups-PRIVATE-CORRECTED.zip</strong> below to restore the complete original notation.'+chooser()+'</div>'
+   :'<details><summary>Replace warm-up images</summary>'+chooser()+'</details>')+'</div>';
  const file=await read(key+selected.id);
  if(token!==requestToken||!document.getElementById('warm'))return;
  if(!file?.blob){
@@ -80,7 +83,9 @@ async function show(){
  }
  cleanupURL();
  activeUrl=URL.createObjectURL(file.blob);
- body.innerHTML='<div class="pr-spider-paper"><img class="pr-spider-image" src="'+activeUrl+'" alt="Original guitar spider exercise notation and tablature"></div>'
+ const zoom=Math.max(75,Math.min(250,state.spiderZoom?.[selected.id]||100));
+ body.innerHTML='<div class="pr-spider-zoom-controls"><button onclick="prSpiderZoom(-25)">Zoom −</button><button onclick="prSpiderZoomFit()">Fit width</button><button onclick="prSpiderZoom(25)">Zoom +</button><span id="pr-spider-zoom-value">'+zoom+'%</span></div>'
+ +'<div class="pr-spider-paper"><img id="pr-spider-notation" class="pr-spider-image" style="width:'+zoom+'%" src="'+activeUrl+'" alt="Original guitar spider exercise notation and tablature"></div>'
  +'<div class="pr-spider-controls"><a class="pr-spider-image-link" href="'+activeUrl+'" target="_blank" rel="noopener">Open image full size</a>'
  +'<label>Tempo (BPM) <input type="number" id="pr-spider-bpm" min="30" max="220" value="'+(state.spiderTempo?.[selected.id]||80)+'" onchange="prSpiderTempo(this.value)"></label>'
  +'<button onclick="prSpiderStart()">Start metronome</button><button onclick="stopMetro()">Stop</button></div>'
@@ -89,7 +94,7 @@ async function show(){
 window.prSpiderImport=async function(file){
  if(!file)return;
  const head=document.getElementById('warm');
- if(!/\.zip$/i.test(file.name)){alert('Choose SpiderWarmups-PRIVATE.zip');return}
+ if(!/\.zip$/i.test(file.name)){alert('Choose SpiderWarmups-PRIVATE-CORRECTED.zip');return}
  if(!window.JSZip){alert('ZIP reader is unavailable. Refresh the app while online.');return}
  if(file.size>35000000){alert('The ZIP is too large. Select the four-image SpiderWarmups ZIP.');return}
  if(head)head.innerHTML='<h3>Importing spider warm-ups…</h3><p>Saving the four exercise images on this iPad.</p>';
@@ -99,6 +104,7 @@ window.prSpiderImport=async function(file){
   if(!manifestFile)throw Error('The ZIP is missing its warm-up manifest.');
   const manifest=JSON.parse(await manifestFile.async('string'));
   if(manifest.format!=='practice-room-spider-warmups-private'||manifest.version!==1||!Array.isArray(manifest.warmups)||manifest.warmups.length!==4)throw Error('Not the correct four-image spider pack.');
+  if(manifest.imageRevision!==IMAGE_REVISION)throw Error('That is the older ZIP with the cropped Spider exercise. Import SpiderWarmups-PRIVATE-CORRECTED.zip from this chat instead.');
   for(const def of warmups){
    const meta=manifest.warmups.find(x=>x.id===def.id&&x.image===def.name);
    if(!meta)throw Error('Missing '+def.name+' in the pack manifest.');
@@ -108,9 +114,10 @@ window.prSpiderImport=async function(file){
    if(blob.size<1000||blob.size>12000000)throw Error('Invalid image: '+def.name);
    await put({id:key+def.id,name:def.name,blob:new Blob([blob],{type:'image/png'})});
   }
-  state.spiderDay='';state.spiderPick=null;save();
+  state.spiderImageRevision=IMAGE_REVISION;
+  state.spiderDay=localDay();state.spiderPick=state.spiderPick||'spider-4';save();
   await show();
-  alert('All four spider warm-ups are installed on this iPad.');
+  alert('Corrected spider images installed, including the complete Spider TAB.');
  }catch(e){
   await show();alert('Spider warm-up import failed: '+e.message);
  }
@@ -122,6 +129,20 @@ window.prSpiderDifferent=async function(){
  const others=opts.filter(x=>x.id!==state.spiderPick);
  state.spiderDay=localDay();state.spiderPick=others[choose(others.length)].id;save();
  show();
+};
+window.prSpiderZoom=function(delta){
+ const id=state.spiderPick;if(!id)return;
+ state.spiderZoom??={};
+ const value=Math.max(75,Math.min(250,(state.spiderZoom[id]||100)+delta));
+ state.spiderZoom[id]=value;save();
+ const image=document.getElementById('pr-spider-notation');if(image)image.style.width=value+'%';
+ const label=document.getElementById('pr-spider-zoom-value');if(label)label.textContent=value+'%';
+};
+window.prSpiderZoomFit=function(){
+ const id=state.spiderPick;if(!id)return;
+ state.spiderZoom??={};state.spiderZoom[id]=100;save();
+ const image=document.getElementById('pr-spider-notation');if(image)image.style.width='100%';
+ const label=document.getElementById('pr-spider-zoom-value');if(label)label.textContent='100%';
 };
 window.prSpiderTempo=function(value){
  const id=state.spiderPick;if(!id)return;
