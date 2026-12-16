@@ -14,3 +14,6 @@ On iPad, verify offline caching, test one extra drill and a tempo change, and re
 
 No user files are uploaded to a server by the import controls.
 
+
+
+ORIGINAL OPEN MUSIC THEORY EPUB READER (2026-12): Go to Textbook -> Open Music Theory Version 2. Obtain a publisher EPUB from https://viva.pressbooks.pub/openmusictheory/ and import it from Apple Files. The app stores the publisher file on-device in IndexedDB and reads original XHTML chapter sequence, diagrams and included notation. The app does not create, rewrite or publicly host the textbook. Original rights: CC BY-SA 4.0 except where noted in the book. Some online-only interactive media are absent from EPUB. JSZip bundled under MIT terms; see JSZip-LICENSE.txt. Available offline after import; keep Apple Files backups.
