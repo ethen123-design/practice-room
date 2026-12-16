@@ -1,5 +1,5 @@
-const CACHE='practice-room-v13-source-first-theory';
-const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./theory-reader.js','./aerobics-reader.js','./study-library.js','./technique-lab.js','./extra-technique.js','./weekly-sync.js','./weekly.json'];
+const CACHE='practice-room-v14-source-epub';
+const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./theory-reader.js','./aerobics-reader.js','./study-library.js','./technique-lab.js','./extra-technique.js','./weekly-sync.js','./weekly.json','./jszip.min.js','./omt-epub-reader.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('practice-room-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
