@@ -26,6 +26,13 @@ function parseChord(v){const m=normalize(v).match(/^([A-Ga-g][#b]{0,2})([^/]*)(?
 function parseProgression(s){const v=String(s).trim().split(/[\s,;|–—]+/).filter(Boolean);if(!v.length||v.length>64)throw Error('Enter 1–64 chord symbols separated by spaces.');return v.map(parseChord)}
 function transpose(chords,delta,preferSharps=false){const chrom=preferSharps?['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']:names;return chords.map(c=>chrom[mod(c.pc+delta)]+c.quality+(c.bass?'/'+chrom[mod(pc(c.bass)+delta)] :''))}
 function notes(c){const x=typeof c==='string'?parseChord(c):c;const f=chordFormulas[x.quality];return f?f.map(n=>mod(x.pc+n)):null}
+const chordDegrees={'':['1','3','5'],m:['1','b3','5'],dim:['1','b3','b5'],aug:['1','3','#5'],sus2:['1','2','5'],sus4:['1','4','5'],'5':['1','5'],'6':['1','3','5','6'],m6:['1','b3','5','6'],'7':['1','3','5','b7'],maj7:['1','3','5','7'],m7:['1','b3','5','b7'],m7b5:['1','b3','b5','b7'],dim7:['1','b3','b5','bb7'],mMaj7:['1','b3','5','7'],'maj7#5':['1','3','#5','7'],add9:['1','3','5','9'],madd9:['1','b3','5','9'],'9':['1','3','5','b7','9'],maj9:['1','3','5','7','9'],m9:['1','b3','5','b7','9'],'11':['1','3','5','b7','9','11'],m11:['1','b3','5','b7','9','11'],'13':['1','3','5','b7','9','11','13'],m13:['1','b3','5','b7','9','11','13']};
+function chordTones(chord){
+ const c=typeof chord==='string'?parseChord(chord):chord,formula=chordFormulas[c.quality],degrees=chordDegrees[c.quality];
+ if(!formula||!degrees)return null;
+ const letter=letters.indexOf(c.root[0]);
+ return formula.map((n,i)=>{const degree=degrees[i],d=Number(degree.replace(/[^0-9]/g,''));return {interval:n,degree,pc:mod(c.pc+n),name:spell(mod(c.pc+n),letters[(letter+d-1)%7])}})
+}
 function fretboard(root,intervals,tuning='eb',last=22){const r=pc(root),opens=[4,11,7,2,9,4].map(x=>mod(x+(tuning==='eb'?-1:0)));return opens.map(o=>Array.from({length:last+1},(_,f)=>({fret:f,pc:mod(o+f),interval:mod(o+f-r)})).filter(n=>intervals.includes(n.interval)))}
 function analyze(chords){const results=[];for(const root of majorKeys)for(const mode of ['major','minor','harmonic']){
  const key=mode==='major'?root:relative(root),s=scale(key,mode).map(pc),fam=[...family(key,mode),...family(key,mode,true)];let exact=0,inside=0,unknown=0;
@@ -33,5 +40,5 @@ function analyze(chords){const results=[];for(const root of majorKeys)for(const 
  const last=chords[chords.length-1],first=chords[0];const center=(last.pc===pc(key)?0.6:0)+(first.pc===pc(key)?0.3:0);
  results.push({key,mode,exact,inside,unknown,outsiders,score:inside*2+exact+center})}
  return results.sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key))}
-window.PRMusic={mod,names,majorKeys,formulas,chordFormulas,pc,pretty,scale,relative,family,parseChord,parseProgression,transpose,notes,fretboard,analyze};
+window.PRMusic={mod,names,majorKeys,formulas,chordFormulas,pc,pretty,scale,relative,family,parseChord,parseProgression,transpose,notes,chordTones,fretboard,analyze};
 })();
