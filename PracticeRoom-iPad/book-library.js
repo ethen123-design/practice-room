@@ -3,9 +3,10 @@
 (function(){
 'use strict';
 const catalog={
+ fleser:{label:'Reference Guide',author:'Jim Fleser',title:'The Chord Wheel',place:'Chord Wheel',count:18,file:'PracticeRoom-ChordWheel-PRIVATE.zip'},
  campbell:{label:'Beyond Pentatonic',author:'Ross Campbell',title:'Beyond Pentatonic Blues Guitar',place:'Pentatonic',count:179,file:'PracticeRoom-BeyondPentatonic-PRIVATE.zip'},
  pratt:{label:'Rhythm & Lead',author:'Simon Pratt',title:'Beyond Rhythm Guitar: Riffs, Licks and Fills',place:'Rhythm & Chords',count:120,file:'PracticeRoom-RhythmLead-PRIVATE.zip'},
- agresta:{label:'Rock Progressions',author:'Ralph Agresta',title:'Chords and Progressions for Rock Guitar',place:'Rhythm & Chords',count:88,file:'PracticeRoom-RockProgressions-PRIVATE.zip'},
+ agresta:{label:'Rock Progressions',author:'Ralph Agresta',title:'Chords and Progressions for Rock Guitar',place:'Rhythm & Chords',count:88,file:'PracticeRoom-RockProgressions-COMPLETE-PRIVATE.zip'},
  fusion:{label:'Fusion',author:'Nick Mellor',title:'100 Jazz-Rock Fusion Licks for Guitar',place:'Textbook',count:87,file:'PracticeRoom-Fusion-PRIVATE.zip'},
  neo:{label:'Neo-Soul',author:'Bence Bécsy',title:'150 Neo-Soul Guitar Licks',place:'Textbook',count:95,file:'PracticeRoom-Neo-Soul-PRIVATE.zip'},
  country:{label:'Country',author:'Johnny Hiland',title:'Authentic Country Guitar Soloing',place:'Textbook',count:88,file:'PracticeRoom-Country-PRIVATE.zip'},
@@ -27,7 +28,7 @@ const prog=(b,i)=>{state.bookProgress??={};return state.bookProgress[b+':'+i]??=
 const saved=()=>state.bookVocab??={};
 function clearUrls(root){const a=urls.get(root)||[];for(const u of a)URL.revokeObjectURL(u);urls.set(root,[])}
 function makeUrl(root,blob){const u=URL.createObjectURL(blob);const a=urls.get(root)||[];a.push(u);urls.set(root,a);return u}
-function activeRoot(place){return place==='Pentatonic'?'prb-pentatonic':place==='Rhythm & Chords'?'prb-rhythm':place==='Textbook'?'prb-textbook':'prb-workbench'}
+function activeRoot(place){return place==='Chord Wheel'?'prb-wheel':place==='Pentatonic'?'prb-pentatonic':place==='Rhythm & Chords'?'prb-rhythm':place==='Textbook'?'prb-textbook':'prb-workbench'}
 function button(label,fn,active=false){return '<button class="'+(active?'primary active':'')+'" onclick="'+fn+'">'+E(label)+'</button>'}
 function call(fn,...args){return fn+'('+args.map(a=>typeof a==='number'?String(a):'&quot;'+E(a)+'&quot;').join(',')+')'}
 function tabs(place,b){
@@ -95,6 +96,7 @@ window.prBookOpen=async function(b,scroll=true){
   const m=await meta(b);if(token!==generation||!target.isConnected)return;
   if(!m){target.innerHTML='<section class="prb-shell"><h2>'+E(c.title)+'</h2><p>'+E(c.author)+'</p>'+importBox(b)+'</section>';if(scroll)target.scrollIntoView({block:'start',behavior:'smooth'});return}
   const f=filters[b]??={};selection[b]=selection[b]||state.bookLast?.[b]||m.items[0].id;if(!item(m,selection[b]))selection[b]=m.items[0].id;
+  if(f.search){const matches=filtered(b,m);if(matches.length&&!matches.some(x=>x.id===selection[b]))selection[b]=matches[0].id}
   const completed=m.items.filter(x=>state.bookProgress?.[b+':'+x.id]?.done).length;
   const detail=(b==='pratt'||b==='agresta')?'Topic-indexed original source passages, with all pages preserved; individual examples have not been independently cropped.':(b==='fusion'||b==='rock'||b==='campbell')?'Chapter-indexed original source pages; examples may span pages.':'Indexed source studies retain complete original pages, including surrounding explanations and score markings.';
   target.innerHTML='<section class="prb-shell"><small>PRIVATE ORIGINAL-SOURCE LIBRARY</small><h2>'+E(c.label)+'</h2><p>'+E(c.title)+' · '+E(c.author)+'</p><progress class="prb-progress" max="'+m.items.length+'" value="'+completed+'"></progress><p class="prb-muted">'+completed+' / '+m.items.length+' marked complete · '+m.pageCount+' pages. '+detail+'</p>'
@@ -125,7 +127,7 @@ async function renderCard(b,id,scroll){
  const bpm=p.tempo||Math.max(30,Math.min(240,Number(x.tempo)||80));
  const key=b+':'+id,wasSaved=!!saved()[key];
  const companion=b==='lead'&&x.group?'<div class="prb-actions prb-compare">'+m.items.filter(z=>z.group===x.group).map(z=>button(z.genre,call('prBookSelect',b,z.id),z.id===id)).join('')+'</div><p class="prb-muted">Selected '+E(x.genre)+' variation. Full original five-style score is preserved below.</p>':'';
- target.innerHTML='<article class="prb-card"><small>'+E(x.chapter)+'</small><h3>'+E(x.title)+'</h3><p class="prb-muted">'+E(x.detail||'')+(x.track?' · Track '+E(x.track):'')+' · PDF page'+(pages.length>1?'s ':' ')+pages.join(', ')+'</p>'+companion
+ target.innerHTML='<article class="prb-card"><small>'+E(x.chapter)+'</small><h3>'+E(x.title)+'</h3><p class="prb-muted">'+E(x.detail||'')+(x.track?' · Track '+E(x.track):'')+' · PDF page'+(pages.length>1?'s ':' ')+pages.join(', ')+'</p>'+companion+studyTagsHTML(b,x)
  +(x.kind==='pair'?'<div class="prb-actions">'+button('Technical exercise',call('prBookPart',b,'exercise'),part!=='application')+button('Musical application',call('prBookPart',b,'application'),part==='application')+'</div>':'')
  +'<div class="prb-actions">'+button('Previous',call('prBookMove',b,-1))+button('Next',call('prBookMove',b,1))+button('Zoom −',call('prBookZoom',b,-25))+button('Fit width',call('prBookZoom',b,0))+button('Zoom +',call('prBookZoom',b,25))+'<span id="prb-zoom-'+b+'">'+(v.zoom||100)+'%</span></div>'
  +'<div class="prb-score" id="prb-score-'+b+'"><p>Loading exact source images…</p></div>'
@@ -141,26 +143,61 @@ async function renderCard(b,id,scroll){
  if(scroll)target.scrollIntoView({block:'start',behavior:'smooth'});
 }
 window.prBookSourcePage=function(b,n){filters[b]??={};filters[b].mode='pages';filters[b].chapter='';filters[b].genre='';filters[b].search='';filters[b].saved=false;selection[b]='page-'+n;state.bookLast??={};state.bookLast[b]=selection[b];save();window.prBookOpen(b,false)};
-window.prBookGoto=async function(b,id){if(!catalog[b])return;const place=catalog[b].place;state.bookTab??={};state.bookTab[place]=b;state.bookLast??={};state.bookLast[b]=id;selection[b]=id;filters[b]={};if(place==='Pentatonic'){state.prPent??={};state.prPent.tab='campbell';save();if(page!==place)go(place);else window.prPentSet('tab','campbell');return}if(place==='Rhythm & Chords'){state.prChords??={};state.prChords.tab=b;save();if(page!==place)go(place);else window.prChordSet('tab',b);return}save();if(page!==place)go(place);else await window.prBookOpen(b,true)};
-window.prBookFind=function(b,query){if(!catalog[b])return;filters[b]={search:query};const place=catalog[b].place;state.bookTab??={};state.bookTab[place]=b;if(place==='Pentatonic'){state.prPent??={};state.prPent.tab='campbell';save();if(page!==place)go(place);else window.prPentSet('tab','campbell');return}if(place==='Rhythm & Chords'){state.prChords??={};state.prChords.tab=b;save();if(page!==place)go(place);else window.prChordSet('tab',b);return}save();if(page!==place)go(place);else window.prBookOpen(b,true)};
+window.prBookGoto=async function(b,id){if(!catalog[b])return;const place=catalog[b].place;state.bookTab??={};state.bookTab[place]=b;state.bookLast??={};state.bookLast[b]=id;selection[b]=id;filters[b]={};if(place==='Chord Wheel'){state.prHarmony??={};state.prHarmony.tab='reference';save();if(page!==place)go(place);else window.prHWSet('tab','reference');return}if(place==='Pentatonic'){state.prPent??={};state.prPent.tab='campbell';save();if(page!==place)go(place);else window.prPentSet('tab','campbell');return}if(place==='Rhythm & Chords'){state.prChords??={};state.prChords.tab=b;save();if(page!==place)go(place);else window.prChordSet('tab',b);return}save();if(page!==place)go(place);else await window.prBookOpen(b,true)};
+window.prBookFind=function(b,query){if(!catalog[b])return;filters[b]={search:query};const place=catalog[b].place;state.bookTab??={};state.bookTab[place]=b;if(place==='Chord Wheel'){state.prHarmony??={};state.prHarmony.tab='reference';save();if(page!==place)go(place);else window.prHWSet('tab','reference');return}if(place==='Pentatonic'){state.prPent??={};state.prPent.tab='campbell';save();if(page!==place)go(place);else window.prPentSet('tab','campbell');return}if(place==='Rhythm & Chords'){state.prChords??={};state.prChords.tab=b;save();if(page!==place)go(place);else window.prChordSet('tab',b);return}save();if(page!==place)go(place);else window.prBookOpen(b,true)};
 // Index only source keys explicitly recorded in manifests or Neo-Soul's
 // original key/tempo headings. Do not infer a scale from the key or genre.
-window.prBooksKeyIndex=async function(){
+// Source metadata is distinct from user classifications. A key is never guessed
+// from a style, chapter, chord name, or an unspecified capo position.
+function sourceMetadata(k,x){
+ const H=window.PRMusic;
+ let key=typeof x.key==='string'?x.key:null,tonality='',scales=Array.isArray(x.scaleTags)?x.scaleTags.filter(s=>typeof s==='string'):[],chord=null;
+ let evidence=key?'Source manifest key':'';
+ if(k==='neo'&&!key){
+  const a=String(x.detail||'').match(/^([A-G][#b♯♭]?)\s+(Major|Minor|Blues|Dominant)\s*(?:[-–—]|$)/i);
+  if(a){key=a[1][0].toUpperCase()+a[1].slice(1);tonality=a[2].toLowerCase();evidence='Original lick heading'}
+ }
+ // Pratt's non-capo topic headings explicitly name chord/scale shapes,
+ // not necessarily the tonality of the entire musical passage.
+ if(k==='pratt'){
+  const a=String(x.title||'').match(/^([A-G][#b♯♭]?)\s+(major|minor|Mixolydian)\b/i);
+  if(a&&!/capo/i.test(x.chapter||'')){
+   const note=a[1][0].toUpperCase()+a[1].slice(1),kind=a[2].toLowerCase();
+   if(kind==='mixolydian'){key=note;scales=[...new Set([...scales,'mixolydian'])];evidence='Indexed scale heading'}
+   else if(/^(?:topic-[1-8])$/.test(x.id)){chord=note+(kind==='minor'?'m':'');evidence='Indexed chord-shape heading'}
+   else if(/lick vocabulary/.test(x.title||'')){key=note;tonality=kind;evidence='Indexed lick-topic heading'}
+  }
+ }
+ if(key){try{key=H.names[H.pc(key)]}catch{key=null}}
+ return {key,tonality,scaleTags:scales,chord,evidence}
+}
+function personalTag(k,id){return state.prStudyTags?.[k+':'+id]||{}}
+window.prBookTagSet=function(k,id,field,value){
+ if(!catalog[k]||!cache[k]||!item(cache[k],id)||!['key','scale','chord','note'].includes(field))return;
+ state.prStudyTags??={};const tag=state.prStudyTags[k+':'+id]??={};
+ value=String(value||'').trim().slice(0,200);
+ if(field==='key'&&value){try{value=window.PRMusic.names[window.PRMusic.pc(value)]}catch{alert('Use a note name such as A, Eb or F#.');return}}
+ if(field==='chord'&&value){try{value=window.PRMusic.parseChord(value).symbol}catch{alert('Use a chord symbol such as Am7 or D7.');return}}
+ if(field==='scale'&&!['','minorPent','majorPent','blues','mixolydian','combined'].includes(value))return;
+ if(value)tag[field]=value;else delete tag[field];save();
+};
+function studyTagsHTML(k,x){
+ if(k==='fleser')return '';
+ const tag=personalTag(k,x.id),m=sourceMetadata(k,x),id=x.id;
+ return '<details><summary>Musical context & personal study tags</summary><p class="prb-muted">'+(m.key?'Indexed key: '+E(m.key)+' · ':'')+(m.chord?'Indexed chord shape: '+E(m.chord)+' · ':'')+E(m.evidence||'No explicit key or chord has been indexed for this study.')+'</p><p class="prb-muted">Add your own original printed key, chord or scale after checking the source. Personal tags remain local and are labelled separately in search.</p><div class="prb-filters"><label>Original key<select onchange="prBookTagSet(&quot;'+k+'&quot;,&quot;'+id+'&quot;,&quot;key&quot;,this.value)">'+opts([['','Not tagged'],...window.PRMusic.names.map(n=>[n,window.PRMusic.pretty(n)])],tag.key||'')+'</select></label><label>Scale<select onchange="prBookTagSet(&quot;'+k+'&quot;,&quot;'+id+'&quot;,&quot;scale&quot;,this.value)">'+opts([['','Not tagged'],['minorPent','Minor pentatonic'],['majorPent','Major pentatonic'],['blues','Blues'],['mixolydian','Mixolydian'],['combined','Combined pentatonics']],tag.scale||'')+'</select></label><label>Original chord shape<input placeholder="e.g. A7" value="'+E(tag.chord||'')+'" onchange="prBookTagSet(&quot;'+k+'&quot;,&quot;'+id+'&quot;,&quot;chord&quot;,this.value)"></label><label>Personal search tags<input placeholder="e.g. turnaround, slides" value="'+E(tag.note||'')+'" onchange="prBookTagSet(&quot;'+k+'&quot;,&quot;'+id+'&quot;,&quot;note&quot;,this.value)"></label></div></details>'
+}
+window.prBooksIndex=async function(){
  const out=[];
  for(const k of keys){
   const m=await meta(k);if(!m)continue;
   for(const x of m.items){
-   let key=typeof x.key==='string'?x.key:null;
-   if(!key&&k==='neo'){
-    const found=String(x.detail||'').match(/^([A-G][#b♯♭]?)\s+(?:Major|Minor|Blues|Dominant)\s*(?:[-–—]|$)/i);
-    if(found)key=found[1][0].toUpperCase()+found[1].slice(1);
-   }
-   if(!key)continue;
-   out.push({book:k,bookLabel:catalog[k].label,id:x.id,title:x.title,key,chapter:x.chapter,detail:x.detail,scaleTags:Array.isArray(x.scaleTags)?x.scaleTags:[]})
+   const a=sourceMetadata(k,x),t=personalTag(k,x.id);
+   out.push({book:k,bookLabel:catalog[k].label,id:x.id,title:x.title,chapter:x.chapter,detail:x.detail||'',genre:x.genre||'',kind:x.kind,...a,personal:{...t}})
   }
  }
  return out
 };
+window.prBooksKeyIndex=async function(){return (await window.prBooksIndex()).filter(x=>x.key)};
 function day(){const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}
 async function dailyCard(targetId,group,reroll=false){
  const target=el(targetId);if(!target)return;
