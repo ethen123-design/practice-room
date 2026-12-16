@@ -1,6 +1,6 @@
 /* Practice Room offline shell — network-first for app code so iPad PWA updates.
    Keep private study images and all IndexedDB content untouched. */
-const CACHE='practice-room-v22-spider-image-update-fix';
+const CACHE='practice-room-v23-complete-spider-notation';
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./study-library.js','./technique-lab.js','./weekly-sync.js','./weekly.json','./aerobics-reader.js','./omt-native.js','./warmup.js','./jszip.min.js','./guitar-library.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
