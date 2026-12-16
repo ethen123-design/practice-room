@@ -1,6 +1,6 @@
 /* Practice Room offline shell — network-first for app code so iPad PWA updates.
    Keep private study images and all IndexedDB content untouched. */
-const CACHE='practice-room-v30-pentatonic';
+const CACHE='practice-room-v31-integrated-libraries';
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./study-library.js','./metronome.js','./weekly-sync.js','./weekly.json','./aerobics-reader.js','./warmup.js','./jszip.min.js','./guitar-library.js','./book-library.js','./harmony.js','./chord-wheel.js','./chord-explorer.js','./progression-explorer.js','./pentatonic-lab.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
