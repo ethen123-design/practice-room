@@ -48,6 +48,7 @@ function hasFull(p){
     p.fullSongs.every(pair=>Array.isArray(pair)&&pair.length===2&&
       pair.every(b=>b instanceof Blob&&b.type==='audio/mpeg'&&b.size>500000&&b.size<7000000));
 }
+const hasLead=p=>hasFull(p)&&hasFull({fullSongs:p.leadSongs});
 function packStore(value){
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open('PracticeRoom-MyMaterial',1);
@@ -101,7 +102,7 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 #fullPanel .head{padding:0 0 15px;border-bottom:1px solid #fff4}
 #fullPanel .options{margin:16px 0;gap:10px 16px}
 #fullPanel label{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;min-height:42px;cursor:pointer}
-#fullClick{height:22px;width:22px;accent-color:var(--lime);margin:0}
+#fullClick,#fullLead{height:22px;width:22px;accent-color:var(--lime);margin:0}
 #fullSpeed{font-size:16px;padding:8px}
 #fullAudio{display:block;width:100%;max-width:100%;height:54px;min-width:0}
 #seek{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
@@ -122,13 +123,13 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 <details><summary>Playing the grid</summary><p>Tune E♭ A♭ D♭ G♭ B♭ E♭, low to high. Each row is one bar. A four-click count-in starts each exercise. Try the base part first, then the weekly variation. Use a phone or voice recorder to compare takes.</p></details>
 </div></div><main>
 <article id="fullPanel" hidden>
-<div class="head"><div class="micro">Full song · Lead reduced</div><h2 id="fullName"></h2></div>
+<div class="head"><div class="micro" id="fullMix" aria-live="polite">Full song · Lead reduced</div><h2 id="fullName"></h2></div>
 <div id="fullDeck" hidden>
-<div class="options flex"><label><input type="checkbox" id="fullClick">Click</label><label>Speed <select id="fullSpeed" aria-label="Full song speed"><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option></select></label></div>
+<div class="options flex"><label><input type="checkbox" id="fullLead" disabled>Lead guitar</label><label><input type="checkbox" id="fullClick">Click</label><label>Speed <select id="fullSpeed" aria-label="Full song speed"><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option></select></label></div>
 <audio id="fullAudio" preload="metadata" playsinline controls aria-label="Full song backing track"></audio>
 <div id="seek"><button data-jump="-10" aria-label="Back 10 seconds">−10 s</button><button data-jump="0">Restart</button><button data-jump="10" aria-label="Forward 10 seconds">+10 s</button></div>
 <p id="fullNote"></p>
-<p class="muted">The lead was reduced from a mixed recording. Some guitar may still come through.</p>
+<p class="muted" id="leadNote"></p>
 </div>
 <p id="fullStatus" role="status"></p><button id="fullConnect" hidden>Connect private mixes</button>
 </article>
@@ -182,6 +183,17 @@ class MaterialPanel extends HTMLElement{
       fullAudio.preservesPitch=true;
       fullAudio.defaultPlaybackRate=fullAudio.playbackRate=Number($('#fullSpeed').value);
     }
+    function showMix(syncing=false){
+      const lead=$('#fullLead'),available=hasLead(pack);
+      lead.disabled=!available;
+      if(!available)lead.checked=false;
+      $('#fullMix').textContent=lead.checked?'Full song · Original band':'Full song · Lead reduced';
+      $('#leadNote').textContent=available?
+        (lead.checked?'The original lead guitar is on. Switch it off to play the part yourself.':'Some lead guitar may remain in the reduced mix. Turn on Lead guitar to hear the original part.'):
+        (!navigator.onLine?'Go online once to sync the original lead guitar.':syncing?'Syncing the original lead guitar…':'Connect private mixes to enable Lead guitar.');
+      $('#fullConnect').hidden=available||!navigator.onLine;
+      return lead.checked;
+    }
     function loadFull(toggle=false){
       const pos=toggle&&!fullAudio.ended?fullAudio.currentTime:0;
       const resume=toggle&&!fullAudio.paused;
@@ -190,10 +202,10 @@ class MaterialPanel extends HTMLElement{
       $('#fullName').textContent=cards[ix].name;
       $('#fullDeck').hidden=!hasFull(pack);
       if(!hasFull(pack)){fullMessage(!!frame);return}
-      $('#fullConnect').hidden=true;
+      const lead=showMix(!!frame);
       $('#fullStatus').textContent='';
       $('#fullNote').textContent=pack.fullNotes?.[ix]||'The click follows the tempo of this take.';
-      const clip=pack.fullSongs[ix][$('#fullClick').checked?1:0];
+      const clip=(lead?pack.leadSongs:pack.fullSongs)[ix][$('#fullClick').checked?1:0];
       songUrl=URL.createObjectURL(clip);
       fullAudio.onloadedmetadata=()=>{
         if(id!==loadId)return;
@@ -231,7 +243,7 @@ class MaterialPanel extends HTMLElement{
     $('#scopeLoop').onclick=()=>scope(false);
     $('#scopeFull').onclick=()=>scope(true);
     $('#fullConnect').onclick=()=>openAudio();
-    $('#fullClick').onchange=()=>loadFull(true);
+    $('#fullLead').onchange=$('#fullClick').onchange=()=>loadFull(true);
     $('#fullSpeed').onchange=speedFull;
     fullAudio.onended=()=>{if(waiting)applyWaiting()};
     fullAudio.onplaying=()=>{$('#fullStatus').textContent=''};
@@ -255,7 +267,7 @@ class MaterialPanel extends HTMLElement{
       const speed=$('#speed').selectedIndex,passes=$('#loops').value;
       pack=next;cards=pack.cards;recordings=pack.recordings;
       alternate=hasBackings(pack);
-      $('#refreshAudio').hidden=(alternate&&hasFull(pack))||!navigator.onLine;
+      $('#refreshAudio').hidden=(alternate&&hasLead(pack))||!navigator.onLine;
       for(const opt of all('#mode option[value^="minus"]'))opt.disabled=!alternate;
       $('#packState').textContent='8 songs · Private audio';
       $('#instructions').textContent=alternate?
@@ -276,8 +288,9 @@ class MaterialPanel extends HTMLElement{
     }
     function fallback(){
       clearFrame();
-      if(!disposed&&(!alternate||!hasFull(pack)))$('#refreshAudio').hidden=!navigator.onLine;
+      if(!disposed&&(!alternate||!hasLead(pack)))$('#refreshAudio').hidden=!navigator.onLine;
       if(whole&&!hasFull(pack)&&!disposed)fullMessage();
+      else if(whole&&!hasLead(pack)&&!disposed)showMix();
       if(!pack&&!waiting&&!disposed)report(navigator.onLine?'All exercises are ready. Private audio may require ChatGPT sign-in.':'Offline · All eight studies work with the click.');
     }
     function connect(){
@@ -288,7 +301,7 @@ class MaterialPanel extends HTMLElement{
       frame.title='Private recording sync';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin');
       frame.referrerPolicy='no-referrer';
-      frame.src=audioOrigin+'/connect.html?v=4#connect';
+      frame.src=audioOrigin+'/connect.html?v=5#connect';
       frame.onerror=fallback;
       frame.style.display='none';
       root.append(frame);
@@ -297,7 +310,7 @@ class MaterialPanel extends HTMLElement{
     function openAudio(){
       stop();fullAudio.pause();
       if(!navigator.onLine){report('The click works offline. Recordings can sync when the connection returns.');return}
-      const href=audioOrigin+'/connect.html?v=4#connect-'+(ix+1)+(whole?'-full':'');
+      const href=audioOrigin+'/connect.html?v=5#connect-'+(ix+1)+(whole?'-full':'');
       audioWindow=window.open(href,'_blank');
       if(!audioWindow){
         $('#status').replaceChildren();
@@ -309,21 +322,38 @@ class MaterialPanel extends HTMLElement{
         (e.source!==frame?.contentWindow&&e.source!==audioWindow))return;
       const msg=e.data;
       if(!msg||typeof msg.version!=='string'||!/^mm-[a-z0-9.-]{1,42}$/i.test(msg.version))return;
-      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:4},audioOrigin);
+      const cached=alternate&&hasFull(pack)&&!hasLead(pack)&&pack.syncVersion==='mm-2026-12-28.4'?pack.syncVersion:null;
+      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:5,cached},audioOrigin);
       if(msg.kind==='pr:ready'){
-        if(pack?.syncVersion===msg.version&&alternate&&hasFull(pack)&&e.source===frame?.contentWindow){clearFrame();return}
+        if(pack?.syncVersion===msg.version&&alternate&&hasLead(pack)&&e.source===frame?.contentWindow){clearFrame();return}
         clearTimeout(waitTimer);waitTimer=setTimeout(fallback,180000);
         if(whole&&!hasFull(pack))fullMessage(true);
+        else if(whole&&!hasLead(pack))showMix(true);
         reply('pr:request');return;
       }
       if(msg.kind==='pr:unavailable'){fallback();return}
+      if(msg.kind==='pr:lead'&&cached&&!receiving){
+        const updated={...pack,leadSongs:msg.leadSongs,syncVersion:msg.version};
+        if(!hasLead(updated)){fallback();return}
+        // Keep the active audio, transport, speed and loop settings untouched.
+        receiving=true;
+        let saved=true;
+        try{await packStore(updated)}catch{saved=false}
+        receiving=false;
+        if(disposed)return;
+        pack=updated;
+        $('#refreshAudio').hidden=true;
+        if(whole)showMix();
+        report(saved?'':'Lead guitar available for this session.');
+        reply('pr:stored');clearFrame();return;
+      }
       if(msg.kind!=='pr:library'||!isPack(msg.pack)||receiving)return;
       receiving=true;
       if(pack&&recordings.every(r=>r.length===4)&&msg.pack.recordings.some(r=>r.length<4)){
         receiving=false;clearFrame();return;
       }
       const extra=hasBackings(msg.pack);
-      if((alternate&&!extra)||(hasFull(pack)&&!hasFull(msg.pack))){receiving=false;clearFrame();return}
+      if((alternate&&!extra)||(hasFull(pack)&&!hasFull(msg.pack))||(hasLead(pack)&&!hasLead(msg.pack))){receiving=false;clearFrame();return}
       const incoming={format:msg.pack.format,cards:msg.pack.cards,recordings:msg.pack.recordings,syncVersion:msg.version};
       if(extra){
         incoming.playAlong=msg.pack.playAlong;
@@ -331,6 +361,7 @@ class MaterialPanel extends HTMLElement{
       }
       if(extra&&hasFull(msg.pack)){
         incoming.fullSongs=msg.pack.fullSongs;
+        if(hasLead(msg.pack))incoming.leadSongs=msg.pack.leadSongs;
         if(Array.isArray(msg.pack.fullNotes)&&msg.pack.fullNotes.length===8&&msg.pack.fullNotes.every(t=>text(t)&&t.length<400))incoming.fullNotes=msg.pack.fullNotes;
       }
       let saved=true;
@@ -339,7 +370,8 @@ class MaterialPanel extends HTMLElement{
       if(disposed)return;
       waiting=incoming;applyWaiting();
       report(!saved?'Recordings available for this session.':active?'Recordings ready after this pass.':'');
-      if(hasFull(incoming))reply('pr:stored');
+      if(hasLead(incoming))reply('pr:stored');
+      else if(whole&&hasFull(incoming))showMix();
       clearFrame();
     }
     window.addEventListener('message',receive);
@@ -374,7 +406,7 @@ class MaterialPanel extends HTMLElement{
       $('#loopHelp').hidden=$('#tally').hidden=$('.footline span').hidden=whole;
       $('#caption').textContent=whole?'All 8 songs':library||!rows.length?'Song library':'This week';
       if(!whole&&loopHint)$('#instructions').textContent=loopHint;
-      if(whole)$('#instructions').textContent='Play along from start to finish with the lead reduced. Switch the click on or off at any point.';
+      if(whole)$('#instructions').textContent='Switch Lead guitar and Click on or off independently without losing your place.';
       $('#collection').textContent=library?'Show this week':'Browse all 8 songs';
       $('#intro').textContent=whole?'The click follows each recording, including changes in tempo.':rows.length?'Five minutes per session. Sunday is open for a replay or a day off.':'Choose any song to practice. Weekly sessions appear here when a plan with My Material is accepted.';
       $('nav').replaceChildren();
