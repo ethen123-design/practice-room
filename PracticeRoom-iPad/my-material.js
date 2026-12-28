@@ -37,6 +37,12 @@ function isPack(v){
       Array.isArray(sounds)&&(sounds.length===4||(i===3&&sounds.length===1))&&sounds.every(s=>text(s)&&s.startsWith('UklGR')&&s.length>100);
   });
 }
+function hasBackings(p){
+  return Array.isArray(p?.playAlong)&&p.playAlong.length===8&&
+    p.playAlong.every((row,i)=>Array.isArray(row)&&row.length===3&&row.every((v,j)=>
+      typeof v==='string'&&v.startsWith('UklGR')&&v.length>100&&v.length===p.recordings[i]?.[j+1]?.length))&&
+    Array.isArray(p.playAlongNotes)&&p.playAlongNotes.length===8&&p.playAlongNotes.every(text);
+}
 function packStore(value){
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open('PracticeRoom-MyMaterial',1);
@@ -82,9 +88,10 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 #week{display:block;margin-bottom:5px}.flex,.marks{flex-wrap:wrap}.score{margin:18px 0}.footline{align-items:center}
 @media(max-width:880px){.wrap{display:block}.aside nav{grid-template-columns:repeat(3,minmax(0,1fr))}.aside #collection{margin:8px 0 0;padding:6px}.aside{border:none;padding:0}#bar{margin-bottom:12px}.intro h1{font-size:34px}}
 @media(max-width:560px){.aside nav{grid-template-columns:repeat(2,minmax(0,1fr))}#assignment{padding:12px;scroll-margin-top:280px}#assignment p{font-size:15px}#bar{gap:7px}#bar p{flex-basis:100%}#bar button{padding:9px}article{padding:14px 12px}.sheet{font-size:12px}.intro h1{font-size:31px}.mark{min-height:42px}.settings select{min-height:38px}}
+#mode{max-width:100%}.options,.settings{min-width:0}#refreshAudio{background:var(--sage);color:#172319}#backing{line-height:1.45}
 </style><div class="room">
 <div class="intro"><div><small id="week"></small><h1>My Material</h1></div><p id="intro"></p></div>
-<div id="bar"><div><small id="packState">8 studies · E♭ standard</small></div><p id="instructions">Your weekly exercises update automatically. No capo. Practice with the click at any speed.</p><span id="status" role="status"></span></div>
+<div id="bar"><div><small id="packState">8 studies · E♭ standard</small></div><p id="instructions">Your weekly exercises update automatically. No capo. Practice with the click at any speed.</p><button id="refreshAudio" hidden>Connect private mixes</button><span id="status" role="status"></span></div>
 <div class="wrap"><div class="aside"><div class="flex"><small id="caption"></small><small id="tally"></small></div><nav aria-label="Song exercises"></nav>
 <button id="collection" hidden>Browse all 8 songs</button>
 <p>On a 15-minute day, use 2 minutes to warm up, 8 on the weekly study and 5 here.</p>
@@ -94,7 +101,7 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 <div id="player" hidden><article><div class="head"><h2 id="song"></h2><p id="headline"></p></div>
 <div class="listen"><button id="ref"></button><p id="ear"></p></div>
 <div class="settings"><div class="options">
-<select id="mode" aria-label="Practice backing"><option value="both">Band + click</option><option value="band">Band only</option><option value="click">Click only</option></select>
+<select id="mode" aria-label="Practice backing"><option value="both">Band + click</option><option value="band">Band only</option><option value="minusClick" disabled>Lead reduced + click</option><option value="minus" disabled>Lead reduced · no click</option><option value="click">Click only</option></select>
 <select id="speed" aria-label="Practice speed"><option>75%</option><option>90%</option><option>100%</option></select>
 <select id="loops" aria-label="Repetitions"><option value="1">1 pass</option><option value="3" selected>3 passes</option><option value="4">4 passes</option><option value="0">Loop</option></select></div>
 <small id="bpm" class="micro"></small></div>
@@ -114,7 +121,13 @@ class MaterialPanel extends HTMLElement{
     const $=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s));
     let pack=null,rows=[],week='',key='',signature='',selection=0,checks={},list=[],library=false;
     let ix=0,ctx,cache=new Map(),token=0,active='',raf,clock,beat,last=-1,player,clicks=[],passCount=0;
-    let cards=studies,recordings=[],disposed=false;
+    let cards=studies,recordings=[],disposed=false,alternate=false,preference='',originalNote='';
+    function reduced(){return ['minus','minusClick'].includes($('#mode').value)}
+    function mixNote(){
+      const desc=alternate&&reduced()?pack.playAlongNotes[ix]:originalNote;
+      $('#backing').textContent=desc+($('#mode').value==='minus'?' Four silent beats count you in.':'');
+    }
+    $('#refreshAudio').onclick=()=>openAudio();
 
     const report=msg=>$('#status').textContent=msg;
     let frame=null,audioWindow=null,waitTimer=null,waiting=null,receiving=false;
@@ -123,8 +136,13 @@ class MaterialPanel extends HTMLElement{
       const next=waiting;waiting=null;
       const speed=$('#speed').selectedIndex,passes=$('#loops').value;
       pack=next;cards=pack.cards;recordings=pack.recordings;
+      alternate=hasBackings(pack);
+      $('#refreshAudio').hidden=alternate||!navigator.onLine;
+      for(const opt of all('#mode option[value^="minus"]'))opt.disabled=!alternate;
       $('#packState').textContent='8 songs · Private audio';
-      $('#instructions').textContent='E♭ standard · no capo. Listen to the passage or use the click alone to check your releases.';
+      $('#instructions').textContent=alternate?
+        'Choose Lead reduced to play your part over the band. Hear passage always plays the original recording.':
+        'E♭ standard · no capo. Full band and click are available while private mixes sync.';
       paint();
       $('#speed').selectedIndex=speed;$('#loops').value=passes;idle();
     }
@@ -139,6 +157,7 @@ class MaterialPanel extends HTMLElement{
     }
     function fallback(){
       clearFrame();
+      if(pack&&!alternate&&!disposed)$('#refreshAudio').hidden=!navigator.onLine;
       if(!pack&&!waiting&&!disposed)report(navigator.onLine?'All exercises are ready. Private audio may require ChatGPT sign-in.':'Offline · All eight studies work with the click.');
     }
     function connect(){
@@ -149,7 +168,7 @@ class MaterialPanel extends HTMLElement{
       frame.title='Private recording sync';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin');
       frame.referrerPolicy='no-referrer';
-      frame.src=audioOrigin+'/connect.html?v=2#connect';
+      frame.src=audioOrigin+'/connect.html?v=3#connect';
       frame.onerror=fallback;
       frame.style.display='none';
       root.append(frame);
@@ -158,7 +177,7 @@ class MaterialPanel extends HTMLElement{
     function openAudio(){
       stop();
       if(!navigator.onLine){report('The click works offline. Recordings can sync when the connection returns.');return}
-      const href=audioOrigin+'/connect.html?v=2#connect-'+(ix+1);
+      const href=audioOrigin+'/connect.html?v=3#connect-'+(ix+1);
       audioWindow=window.open(href,'_blank');
       if(!audioWindow){
         $('#status').replaceChildren();
@@ -170,9 +189,9 @@ class MaterialPanel extends HTMLElement{
         (e.source!==frame?.contentWindow&&e.source!==audioWindow))return;
       const msg=e.data;
       if(!msg||typeof msg.version!=='string'||!/^mm-[a-z0-9.-]{1,42}$/i.test(msg.version))return;
-      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:2},audioOrigin);
+      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:3},audioOrigin);
       if(msg.kind==='pr:ready'){
-        if(pack?.syncVersion===msg.version&&recordings.every(r=>r.length===4)&&e.source===frame?.contentWindow){clearFrame();return}
+        if(pack?.syncVersion===msg.version&&alternate&&e.source===frame?.contentWindow){clearFrame();return}
         clearTimeout(waitTimer);waitTimer=setTimeout(fallback,90000);
         reply('pr:request');return;
       }
@@ -182,7 +201,13 @@ class MaterialPanel extends HTMLElement{
       if(pack&&recordings.every(r=>r.length===4)&&msg.pack.recordings.some(r=>r.length<4)){
         receiving=false;clearFrame();return;
       }
+      const extra=hasBackings(msg.pack);
+      if(alternate&&!extra){receiving=false;clearFrame();return}
       const incoming={format:msg.pack.format,cards:msg.pack.cards,recordings:msg.pack.recordings,syncVersion:msg.version};
+      if(extra){
+        incoming.playAlong=msg.pack.playAlong;
+        incoming.playAlongNotes=msg.pack.playAlongNotes;
+      }
       let saved=true;
       try{await packStore(incoming)}catch{saved=false}
       receiving=false;
@@ -267,10 +292,11 @@ class MaterialPanel extends HTMLElement{
       $('#song').textContent=c.name;
       refLabel();$('#ease').textContent=c.back;
       $('.help').open=false;
-      $('#backing').textContent=pack&&recordings[ix].length===1?
+      originalNote=pack&&recordings[ix].length===1?
         'Four bars at 70 BPM. Let the band play the moving bass, or play your own low pedal with the click alone.':c.note;
       const clickOnly=!pack;
-      $('#mode').value=clickOnly?'click':'both';$('#mode').disabled=clickOnly;
+      $('#mode').value=clickOnly?'click':(alternate&&preference?preference:'both');
+      $('#mode').disabled=clickOnly;mixNote();
       $('#speed').selectedIndex=c.start;$('#loops').value=i===0?'4':'3';
       $('#key').textContent=i===5?'String / fret · 8 → 10 stays on string 2. 8 → 9* crosses from string 2 to string 3.':'String / fret · 1 is the thinnest string. Count through every rest.';
       $('.steps').innerHTML=c.steps.map(p=>'<li><div><h3>'+esc(p[0])+'</h3><p>'+esc(p[1])+'</p></div></li>').join('');
@@ -330,16 +356,16 @@ function fitCachedIntro(buf,rate){
   }
   return result;
 }
-async function audio(id,slot){
-  const key=id+'-'+slot;
+async function audio(id,slot,minus=false){
+  const key=(minus?'reduced:':'mix:')+id+'-'+slot;
   if(cache.has(key))return cache.get(key);
-  const row=recordings[id];
-  if(slot>0&&row.length===1){
+  const row=minus?pack.playAlong[id]:recordings[id];
+  if(!minus&&slot>0&&row.length===1){
     const base=await audio(id,0);
     const fixed=fitCachedIntro(base,[.75,.90,1][slot-1]);
     cache.set(key,fixed);return fixed;
   }
-  const s=atob(row[slot]),a=new Uint8Array(s.length);
+  const s=atob(row[minus?slot-1:slot]),a=new Uint8Array(s.length);
   for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);
   const buf=await ctx.decodeAudioData(a.buffer);
   cache.set(key,buf);return buf;
@@ -367,15 +393,16 @@ async function start(kind){
  $('#play').textContent='Stop';const top=document.getElementById('nav').getBoundingClientRect().height;
  if($('.sheet').getBoundingClientRect().bottom>innerHeight && $('.settings').getBoundingClientRect().top>top+20)window.scrollBy(0,$('.settings').getBoundingClientRect().top-top-10);
  $('#play').classList.add('stop');const mode=$('#mode').value;
- const f=mode==='click'?null:await audio(i,$('#speed').selectedIndex+1);if(tk!==token)return;
+ const f=mode==='click'?null:await audio(i,$('#speed').selectedIndex+1,reduced());if(tk!==token)return;
  beat=60/tempo();passCount=Number($('#loops').value);const total=cards[i].bars.length*4;const first=ctx.currentTime+.13;clock=first+4*beat;const end=passCount?clock+total*passCount*beat:0;
- ticks(beat,4,first,clock,.23);
- if(mode!=='band')ticks(beat,total,clock,end,.18);
+ if(mode!=='minus')ticks(beat,4,first,clock,.23);
+ if(['click','both','minusClick'].includes(mode))ticks(beat,total,clock,end,.18);
  if(f){player=source(f,true,.84);player.start(clock);if(end)player.stop(end)}
  draw()
  }catch(err){console.error(err);stop();$('#cue').textContent='Audio unavailable. Stop and retry, or use the click alone.'}
 }
 $('#ref').onclick=()=>pack?start('listen'):openAudio();$('#play').onclick=()=>start('drill');all('select').forEach(el=>el.onchange=stop);
+$('#mode').onchange=()=>{stop();preference=reduced()?$('#mode').value:'';mixNote()};
 
     function escape(e){if(e.key==='Escape'&&cards.length)stop()}
     function leave(){if(cards.length)stop()}
