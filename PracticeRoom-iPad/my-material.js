@@ -2,6 +2,9 @@
 // The device pack never enters the main database, prState or its exports.
 (() => {
 'use strict';
+// Original technique exercises are ready with no sign-in, file picker or network dependency.
+const studies=[{"name":"H · Verse answers","tag":"Attack & release","source":"0:37–0:53","bpm":120,"start":1,"headline":"Play the same short answer twice.","ear":"Count two bars before replying. In the second gap, decide whether the answer adds anything.","note":"The grid follows the click. Start with one pass, then compare two takes.","steps":[["Count the gaps","Run the eight bars once with both hands muting the strings. Say “one, two, three, four” in the gap after each line. Practise the cutoff even before adding pitches."],["Use two attacks","On string 3, play fret 2 on beat 1 of bar 3 and fret 4 on beat 2. Cut each note on the following “and” by relaxing the fretting finger while keeping skin on the string. Mute the neighbours with the picking hand. Repeat in bar 7."],["Change just the accent","First accent the first note both times. Next accent the second. Last, answer in bar 3 and leave bar 7 empty. Which version makes the lyric land?"]],"pattern":"String 3 · frets 2 and 4. These two short notes are a reduction for practice. Keep the picking hand moving through the rests.","cue":["Vocal","Vocal","Answer","Wait","Vocal","Vocal","Answer or rest","Wait"],"bars":["Listen|Listen|Listen|Listen","Listen|Listen|Listen|Listen","3 / 2|3 / 4|Rest|Rest","Rest|Rest|Rest|Rest","Listen|Listen|Listen|Listen","Listen|Listen|Listen|Listen","3 / 2|3 / 4|Rest|Rest","Rest|Rest|Rest|Rest"],"pass":"Four clean answers in a row. Each lasts half a beat per note, with no ringing open strings and no extra pickup into the next vocal line.","back":"Back off the gain and use only fret 2 on beat 1. Add the second note once the mute is reliable.","slot":1},{"name":"ITN · Sustained bend","tag":"Pitch & vibrato","source":"2:22–2:39","bpm":64,"start":2,"headline":"Land a bend before adding vibrato.","ear":"Sing the target, play it on the second string and listen for the pitch before adding vibrato.","note":"The grid follows the click. Start with one pass, then compare two takes.","steps":[["Hear the destination","On string 2, play fret 15, sounding D♭. Sing it, then play fret 13 and bend up a whole step to match 15. Support the bend with fingers behind the bending finger."],["Hold the centre","Bar 1, play 15 on beat 1, mute on 2, pick 13 on 3 and reach the target by 4. Hold across the bar line. In bar 2, keep the pitch still on 1, add a narrow vibrato on 2, mute on 3 before returning the string, then check 15 on 4."],["Compare takes","Play one cycle without vibrato, one with delayed vibrato and one more quietly. Listen for a pitch jump when you check the fretted note. If a bend creeps flat, shorten the hold first."]],"pattern":"String 2 · 13 bent to 15. Both numbers are physical frets. The target also sounds at fret 10 of string 1. Use the neck pickup with modest gain if it helps you hear the pitch.","cue":["D♭ · target and bend","B♭m · hold, then check"],"bars":["2 / 15|Mute|Bend 13|At 15","Hold|Vibrato|Mute|2 / 15"],"pass":"Three cycles with no audible correction after beat 4, no early vibrato and no downward squeak when you mute. Check against fret 15 each time.","back":"Start a half step below the same target at fret 14. If the bend is uncomfortable, slide into 15 and keep the timing exercise.","slot":2},{"name":"D&B · Falling top line","tag":"Voice leading","source":"0:09–0:19","bpm":95,"start":1,"headline":"Follow one moving note through three chords.","ear":"Keep the low note steady as one high note falls by two half steps.","note":"The grid follows the click. Start with one pass, then compare two takes.","steps":[["Hear the small change","Strum D for two beats, Dm for two and A for four. Sing the top note of each chord. Play only string 1 at frets 2, 1 and open for those same durations."],["Keep one pitch still","Hold string 3 at fret 2 through the whole cycle. Pluck strings 3 and 1 together with thumb and finger as the high line falls. Skip string 2. Keep both notes equally clear."],["Choose the entrance","First play all three pairs. Next, sit out the major D shape and enter only as Dm arrives. Last, let the rhythm guitar handle both changes and land quietly on A. Compare how much you need to announce the minor chord."]],"pattern":"D shape · 1 / 2 plus 3 / 2.  Dm · 1 / 1 plus 3 / 2.  A · 1 / 0 plus 3 / 2. The third string stays at the same fret.","cue":["D → Dm · two beats each","A · four beats"],"bars":["1 / 2|Hold|1 / 1|Hold","1 / 0|Hold|Hold|Hold"],"pass":"Three loops where the moving note changes exactly on 1, 3, 1. The lower note stays clear and steady. Sing the descent once without the guitar.","back":"Play only the high string. If the Dm arrives early, say “one, two, minor, four” out loud.","slot":3},{"name":"C · Moving dyads","tag":"Write a variation","source":"0:00–0:14","bpm":70,"start":2,"headline":"Keep the idea recognizable when the rhythm changes.","ear":"Follow the low pulse. Leave the high strings silent for the whole third bar.","note":"Use the click for the low pedal. Keep the upper strings silent for bar 3.","steps":[["Separate the parts","Pulse the open sixth string every quarter note. Let the open second string ring with string 3 at frets 1, 2, 3, 1. Use thumb and fingers, or record the low pulse first and play over it."],["Write four bars","Bar 1, play all four pairs. Bar 2, play the pairs at frets 2 and 1 on beats 2 and 4. Bar 3, keep only the bass pulse. Bar 4, return to the first bar. Keep the low pulse under every bar."],["Choose an ending","Repeat with fret 3 instead of fret 1 on the last beat. Record two cycles, about 27 seconds at full speed. Keep the ending that makes the next entrance feel right. This can serve as the weekly songwriting recording."]],"pattern":"Upper numbers in the grid are string 3 frets. Pluck open string 2 with every upper attack. “Bass” means only the low E♭. “1 or 3” is the final choice.","cue":["State it","Beats 2 and 4","Bass alone","Resolve or hold tension"],"bars":["1|2|3|1","Bass|2|Bass|1","Bass|Bass|Bass|Bass","1|2|3|1 or 3"],"pass":"Two four-bar takes with a steady pedal, a completely clear upper register in bar 3 and a deliberate difference on the final beat.","back":"Use just the upper two strings and let the click stand in for the bass. Try adding the low pulse on beats 1 and 3.","slot":4},{"name":"BTL · Solo exit","tag":"Make room","source":"2:04–2:20","bpm":89,"start":1,"headline":"End the solo on a cue from the drummer.","ear":"Keep counting after the cutoff. Let the first sung line lead the next three bars.","note":"The grid follows the click. Start with one pass, then compare two takes.","steps":[["Practise the exit","Play the last two bars of a solo. Mute with both hands on beat 1 of bar 3. Keep counting even while the singer takes over."],["Wait through the words","Stay out for all of bars 3, 4 and 5. In bar 6, play a two-note reply on beats 1 and 2. Cut it by beat 3. Try singing the first line of the outro yourself during the rest."],["Test it together","At rehearsal, record three passes with the singer at the same level. A keeps the original overlap. B stops at the crash and answers in bar 6. C stops at the crash and stays out. Listen back without playing. Which entrance makes you follow the words and still want the guitar to return?"]],"pattern":"Use the same ending lick and the same amp settings for all three passes. Only the moment you leave or come back changes.","cue":["Solo","Finish the line","Crash · mute now","Vocal","Keep counting","Short reply"],"bars":["Play|Play|Play|Play","Play|Play|Play|Finish","Mute|Rest|Rest|Rest","Rest|Rest|Rest|Rest","Rest|Rest|Rest|Rest","Note 1|Note 2|Mute|Rest"],"pass":"Three passes with the cutoff on the crash and the answer in the right bar. In rehearsal, the first sung line stays intelligible without anyone turning up.","back":"Use a single held note before the crash. If you lose count, tap your foot and speak the words through the three silent bars.","slot":5},{"name":"12 · Three-note solo","tag":"Develop a motif","source":"2:36–2:54","bpm":106,"start":1,"headline":"Write an eight-bar solo from three notes.","ear":"Hum the opening idea from the solo. Is it still recognizable after one pitch changes?","note":"The grid follows the click. Start with one pass, then compare two takes.","steps":[["State it, then repeat it","Bar 1, play string 3 fret 9 on beat 1, string 2 fret 8 on 2, string 2 fret 10 on the “and” of 2. Mute on 3. Rest for bar 2. Repeat exactly in bars 3 and 4, including the rests."],["Change one detail","In bar 5, change only the last note to string 3 fret 9. Leave bar 6 empty. In bar 7, return to the original ending on string 2 fret 10. Hold that note through beat 4. Mute on the downbeat of bar 8 and leave the rest empty."],["Make it your own","Record the eight bars, about 18 seconds at full tempo. Then substitute a three-note fragment from your actual solo and use the same form. On playback, sing the idea back and identify the one note you changed."]],"pattern":"New exercise in concert B major. String 3 fret 9 = D♯, string 2 fret 8 = F♯, string 2 fret 10 = G♯. The arrow puts two eighth notes on beat 2 and its “and.”","cue":["A · state","Leave room","A · exact repeat","Leave room","A′ · change the end","Leave room","A · long last note","Cut on 1"],"bars":["3 / 9|8 → 10|Mute|Rest","Rest|Rest|Rest|Rest","3 / 9|8 → 10|Mute|Rest","Rest|Rest|Rest|Rest","3 / 9|8 → 9*|Mute|Rest","Rest|Rest|Rest|Rest","3 / 9|8 → 10|Hold|Hold","Mute|Rest|Rest|Rest"],"pass":"Take 2 reproduces the same rhythm, the three short releases and the long hold. You can sing the motif after putting the guitar down. In bar 5, 9* means string 3, fret 9.","back":"Use just the first four bars. If the second statement changes accidentally, slow down until both statements end at the same instant.","slot":6},{"name":"L · Triplet pickup","tag":"Triplet timing","source":"0:24–0:36","bpm":76,"start":0,"headline":"Wait until the last third of the beat to play.","ear":"Make the pickup quiet and the next beat firm. Listen to how much space opens after the accent.","note":"The grid follows the click. Start with one pass, then compare two takes.","steps":[["Find the late pickup","Count “one-trip-let, two-trip-let, three-trip-let, four-trip-let.” Keep the foot on the numbers. Clap only on “let” of 2 and on 3. At 100% the two claps are about a quarter of a second apart."],["Make the landing clear","Rest through beat 1. On “let” of 2, pick string 3 at fret 6. On 3, cross to string 2 at fret 4. Hold until 4, then mute. Repeat in bar 2, replacing the landing with fret 7 on string 2. Keep both pickups quiet."],["Check the space","Record a pass with both answers, then another with bar 1 silent. Compare how the second answer lands. On click only, listen for any open string between the pickup and the accent."]],"pattern":"String / fret. The pickup 3 / 6 sounds C. The two landings, 2 / 4 and 2 / 7, sound D and F over B♭. In each cell marked “Late,” wait for the last of three equal subdivisions.","cue":["Land on D","Land on F"],"bars":["Rest|Late 3 / 6|2 / 4|Mute","Rest|Late 3 / 6|2 / 7|Mute"],"pass":"Three passes with the pickup on “let,” the louder note exactly on the third click and silence from beat 4 through the next downbeat. The second landing changes pitch without changing the rhythm.","back":"Stay on string 2. Play fret 2 for the pickup and fret 4 for both landings. Add the string crossing when the last third of the beat feels predictable.","slot":7},{"name":"L · Chorus answers","tag":"Melodic variation","source":"1:03–1:22","bpm":102.5,"start":1,"headline":"Give the same opening note two different destinations.","ear":"Try a short answer in the chorus and then a long one. Listen for the next vocal entrance.","note":"The grid follows the click. Start with one pass, then compare two takes.","steps":[["Sing two endings","Play string 3 at fret 6, then string 2 at fret 5. Repeat with fret 7 on string 2. Sing the two pairs, C to E♭ and C to F. Hear how the first C belongs to both A♭ and Fm."],["Place the answers","Wait through beats 1 and 2 of bar 1. Play C on 3 and E♭ on 4. Mute on the next downbeat and give the singer all of bar 2. Repeat the rhythm in bar 3, landing on F. Leave bar 4 empty."],["Test one change","On the next pass, let the F ring across the change to D♭ and cut it on beat 2 of bar 4. F is the root of Fm and the third of D♭. Record both endings. Which one leaves the next lyric easier to follow?"]],"pattern":"String / fret. Use 3 / 6 to start both replies. The landing moves up two frets on string 2. The grid shows the short version. The longer ending adds one beat to the second reply.","cue":["A♭ · C to E♭","E♭ · leave room","Fm · C to F","D♭ · listen"],"bars":["Rest|Rest|3 / 6|2 / 5","Mute|Rest|Rest|Rest","Rest|Rest|3 / 6|2 / 7","Mute|Rest|Rest|Rest"],"pass":"Two takes with identical entrances on beat 3. In the short version each answer stops on the next downbeat. In the longer version only the F crosses the bar line, without another pick attack.","back":"Play only the landing notes on beat 4 of bars 1 and 3. Sing the starting C on beat 3 until the two entrances feel secure.","slot":8}];
+const audioOrigin='https://practice-room-private-audio.aerialwalnut33.chatgpt.site';
 const days=['Mon','Tue','Wed','Thu','Fri','Sat'];
 const planKey='pr-material-plan-v1';
 const text=v=>typeof v==='string' && v.trim().length>0;
@@ -81,7 +84,7 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 @media(max-width:560px){.aside nav{grid-template-columns:repeat(2,minmax(0,1fr))}#assignment{padding:12px;scroll-margin-top:280px}#assignment p{font-size:15px}#bar{gap:7px}#bar p{flex-basis:100%}#bar button{padding:9px}article{padding:14px 12px}.sheet{font-size:12px}.intro h1{font-size:31px}.mark{min-height:42px}.settings select{min-height:38px}}
 </style><div class="room">
 <div class="intro"><div><small id="week"></small><h1>My Material</h1></div><p id="intro"></p></div>
-<div id="bar"><div><small id="packState">Private song library</small></div><p id="instructions">Choose My-Material-Private.json once on this device for song names, guided exercises and your recordings. The file stays here.</p><input type="file" accept=".json,application/json" id="file" hidden><button id="load">Load private file</button><span id="status" role="status"></span></div>
+<div id="bar"><div><small id="packState">8 studies · E♭ standard</small></div><p id="instructions">Your weekly exercises update automatically. No capo. Practice with the click at any speed.</p><span id="status" role="status"></span></div>
 <div class="wrap"><div class="aside"><div class="flex"><small id="caption"></small><small id="tally"></small></div><nav aria-label="Song exercises"></nav>
 <button id="collection" hidden>Browse all 8 songs</button>
 <p>On a 15-minute day, use 2 minutes to warm up, 8 on the weekly study and 5 here.</p>
@@ -111,43 +114,83 @@ class MaterialPanel extends HTMLElement{
     const $=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s));
     let pack=null,rows=[],week='',key='',signature='',selection=0,checks={},list=[],library=false;
     let ix=0,ctx,cache=new Map(),token=0,active='',raf,clock,beat,last=-1,player,clicks=[],passCount=0;
-    let cards=[],recordings=[],disposed=false,loadId=0;
+    let cards=studies,recordings=[],disposed=false;
 
     const report=msg=>$('#status').textContent=msg;
-    function load(p){
-      pack=p;cards=p.cards;recordings=p.recordings;
-      $('#load').textContent='Replace private file';
-      $('#instructions').textContent='E♭ standard · no capo. The recording stays on this device. Use the click alone to hear the space you leave.';
-      $('#packState').textContent='8 songs on device';
-      $('#collection').hidden=!rows.length;
+    let frame=null,audioWindow=null,waitTimer=null,waiting=null,receiving=false;
+    function applyWaiting(){
+      if(disposed||active||!waiting)return;
+      const next=waiting;waiting=null;
+      const speed=$('#speed').selectedIndex,passes=$('#loops').value;
+      pack=next;cards=pack.cards;recordings=pack.recordings;
+      $('#packState').textContent='8 songs · Private audio';
+      $('#instructions').textContent='E♭ standard · no capo. Listen to the passage or use the click alone to check your releases.';
       paint();
+      $('#speed').selectedIndex=speed;$('#loops').value=passes;idle();
     }
-    async function install(file){
-      if(!file)return;
-      ++loadId;
-      if(cards.length)stop();
-      $('#file').disabled=true;$('#load').disabled=true;
-      report('Checking the private file…');
-      try{
-        if(file.size>64*1024*1024)throw Error();
-        const candidate=JSON.parse(await file.text());
-        if(!isPack(candidate))throw Error();
-        for(const row of candidate.recordings)for(const clip of row){
-          const raw=atob(clip);
-          if(raw.slice(8,12)!=='WAVE'||raw.slice(36,40)!=='data'||new DataView(Uint8Array.from(raw.slice(40,44),s=>s.charCodeAt(0)).buffer).getUint32(0,true)!==raw.length-44)throw Error();
-        }
-        report('Saving eight songs on this device…');
-        let saved=true;
-        try{await packStore(candidate)}catch{saved=false}
-        if(disposed)return;
-        load(candidate);
-        if(!saved)$('#packState').textContent='8 songs this session';
-        report(saved?'Saved here for offline practice.':'Device storage is unavailable. Reopen your file next session.');
-      }catch{report('Choose My-Material-Private.json from Files. Your existing songs are unchanged.')}
-      finally{$('#file').value='';$('#file').disabled=false;$('#load').disabled=false}
+    function clearFrame(){
+      clearTimeout(waitTimer);
+      frame?.remove();frame=null;
     }
-    $('#file').onchange=e=>install(e.target.files[0]);
-    $('#load').onclick=()=>$('#file').click();
+    function releaseBridge(){
+      clearFrame();
+      window.removeEventListener('message',receive);
+      window.removeEventListener('online',connect);
+    }
+    function fallback(){
+      clearFrame();
+      if(!pack&&!waiting&&!disposed)report(navigator.onLine?'All exercises are ready. Private audio may require ChatGPT sign-in.':'Offline · All eight studies work with the click.');
+    }
+    function connect(){
+      if(disposed||frame||receiving)return;
+      if(!navigator.onLine){fallback();return}
+      frame=document.createElement('iframe');
+      frame.hidden=true;
+      frame.title='Private recording sync';
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin');
+      frame.referrerPolicy='no-referrer';
+      frame.src=audioOrigin+'/connect.html#connect';
+      frame.onerror=fallback;
+      frame.style.display='none';
+      root.append(frame);
+      waitTimer=setTimeout(fallback,20000);
+    }
+    function openAudio(){
+      stop();
+      if(!navigator.onLine){report('The click works offline. Recordings can sync when the connection returns.');return}
+      const href=audioOrigin+'/connect.html#connect-'+(ix+1);
+      audioWindow=window.open(href,'_blank');
+      if(!audioWindow){
+        $('#status').replaceChildren();
+        const link=document.createElement('a');link.href=href;link.textContent='Open private audio in this tab';$('#status').append(link);
+      }
+    }
+    async function receive(e){
+      if(disposed||e.origin!==audioOrigin||!e.source||
+        (e.source!==frame?.contentWindow&&e.source!==audioWindow))return;
+      const msg=e.data;
+      if(!msg||typeof msg.version!=='string'||!/^mm-[a-z0-9.-]{1,42}$/i.test(msg.version))return;
+      const reply=kind=>e.source.postMessage({kind,version:msg.version},audioOrigin);
+      if(msg.kind==='pr:ready'){
+        if(pack?.syncVersion===msg.version&&e.source===frame?.contentWindow){clearFrame();return}
+        clearTimeout(waitTimer);waitTimer=setTimeout(fallback,90000);
+        reply('pr:request');return;
+      }
+      if(msg.kind==='pr:unavailable'){fallback();return}
+      if(msg.kind!=='pr:library'||!isPack(msg.pack)||receiving)return;
+      receiving=true;
+      const incoming={format:msg.pack.format,cards:msg.pack.cards,recordings:msg.pack.recordings,syncVersion:msg.version};
+      let saved=true;
+      try{await packStore(incoming)}catch{saved=false}
+      receiving=false;
+      if(disposed)return;
+      waiting=incoming;applyWaiting();
+      report(!saved?'Recordings available for this session.':active?'Recordings ready after this pass.':'');
+      reply('pr:stored');
+      clearFrame();
+    }
+    window.addEventListener('message',receive);
+    window.addEventListener('online',connect);
     function today(){
       const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
       const d=Math.round((Date.parse(date)-Date.parse(week))/86400000);
@@ -165,7 +208,7 @@ class MaterialPanel extends HTMLElement{
       checks=read(key)||{};
       if(typeof checks!=='object'||Array.isArray(checks))checks={};
       $('#week').textContent=week?'Week of '+week:'Song practice';
-      $('#collection').hidden=!pack||!rows.length;
+      $('#collection').hidden=!rows.length;
       paint();
     };
     function paint(){
@@ -188,7 +231,7 @@ class MaterialPanel extends HTMLElement{
         $('nav').append(b);
       }
       $('main').hidden=!list.length;
-      $('#player').hidden=!pack;
+      $('#player').hidden=false;
       $('.goal').hidden=!list.length;
       if(list.length)choose(selection);
     }
@@ -222,7 +265,7 @@ class MaterialPanel extends HTMLElement{
       refLabel();$('#ease').textContent=c.back;
       $('.help').open=false;
       $('#backing').textContent=c.note;
-      const clickOnly=recordings[ix].length===1;
+      const clickOnly=!pack||recordings[ix].length===1;
       $('#mode').value=clickOnly?'click':'both';$('#mode').disabled=clickOnly;
       $('#speed').selectedIndex=c.start;$('#loops').value=i===0?'4':'3';
       $('#key').textContent=i===5?'String / fret · 8 → 10 stays on string 2. 8 → 9* crosses from string 2 to string 3.':'String / fret · 1 is the thinnest string. Count through every rest.';
@@ -236,12 +279,13 @@ class MaterialPanel extends HTMLElement{
     $('#collection').onclick=()=>{library=!library;paint()};
     $('#next').onclick=()=>{choose(list[(list.indexOf(ix+1)+1)%list.length]-1);$('#assignment').scrollIntoView({block:'start'})};
     function refLabel(){
-      $('#ref').innerHTML='Hear passage<small></small>';
+      $('#ref').innerHTML=pack?'Hear passage<small></small>':'Private audio<small></small>';
+      $('#ref').setAttribute('aria-label',(pack?'Hear the reference at ':'Open private recordings for ')+cards[ix].source);
       $('#ref small').textContent=cards[ix].source;
     }
 function tempo(){return cards[ix].bpm*[.75,.9,1][$('#speed').selectedIndex]}
 function idle(){let bpm=Math.round(tempo()*10)/10;$('#bpm').textContent=bpm+' BPM';$('#cue').textContent='4 clicks in · '+cards[ix].bars.length+' bars per pass'}
-function stop(){token++;active='';cancelAnimationFrame(raf);if(player){try{player.stop()}catch(e){}player=null}clicks.forEach(a=>{try{a.stop()}catch(e){}});clicks=[];$('#play').textContent='Start practice';$('#play').classList.remove('stop');refLabel();$('#ref').classList.remove('playing');all('.here,.beat,.on').forEach(x=>x.classList.remove('here','beat','on'));last=-1;idle()}
+function stop(){token++;active='';cancelAnimationFrame(raf);if(player){try{player.stop()}catch(e){}player=null}clicks.forEach(a=>{try{a.stop()}catch(e){}});clicks=[];$('#play').textContent='Start practice';$('#play').classList.remove('stop');refLabel();$('#ref').classList.remove('playing');all('.here,.beat,.on').forEach(x=>x.classList.remove('here','beat','on'));last=-1;idle();if(waiting)queueMicrotask(applyWaiting)}
 async function audio(id,slot){const key=id+'-'+slot;if(cache.has(key))return cache.get(key);let s=atob(recordings[id][slot]),a=new Uint8Array(s.length);for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);const buf=await ctx.decodeAudioData(a.buffer);cache.set(key,buf);return buf}
 function source(buf,loop,volume){let p=ctx.createBufferSource();p.buffer=buf;p.loop=loop;let g=ctx.createGain();g.gain.value=volume;p.connect(g);g.connect(ctx.destination);return p}
 function ticks(period,beatsN,when,until,volume){
@@ -274,7 +318,7 @@ async function start(kind){
  draw()
  }catch(err){console.error(err);stop();$('#cue').textContent='Audio unavailable. Stop and retry, or use the click alone.'}
 }
-$('#ref').onclick=()=>start('listen');$('#play').onclick=()=>start('drill');all('select').forEach(el=>el.onchange=stop);
+$('#ref').onclick=()=>pack?start('listen'):openAudio();$('#play').onclick=()=>start('drill');all('select').forEach(el=>el.onchange=stop);
 
     function escape(e){if(e.key==='Escape'&&cards.length)stop()}
     function leave(){if(cards.length)stop()}
@@ -282,17 +326,17 @@ $('#ref').onclick=()=>start('listen');$('#play').onclick=()=>start('drill');all(
     window.addEventListener('pagehide',leave);
     this.dispose=()=>{
       disposed=true;
+      releaseBridge();
       leave();
       document.removeEventListener('keydown',escape);
       window.removeEventListener('pagehide',leave);
       cache.clear();if(ctx)ctx.close().catch(()=>{});
     };
     this.sync();
-    const id=++loadId;
     packStore().then(p=>{
-      if(disposed||id!==loadId||!p)return;
-      if(isPack(p))load(p);else report('Choose your private file again to restore song playback.');
-    }).catch(()=>{if(!disposed&&id===loadId)report('Device storage is unavailable. The file will work for this session.')});
+      if(disposed)return;
+      if(isPack(p)){waiting=p;applyWaiting()}
+    }).catch(()=>{}).finally(()=>{if(!disposed)connect()});
   }
   disconnectedCallback(){this.dispose?.()}
 }
