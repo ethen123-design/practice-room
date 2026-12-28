@@ -43,6 +43,11 @@ function hasBackings(p){
       typeof v==='string'&&v.startsWith('UklGR')&&v.length>100&&v.length===p.recordings[i]?.[j+1]?.length))&&
     Array.isArray(p.playAlongNotes)&&p.playAlongNotes.length===8&&p.playAlongNotes.every(text);
 }
+function hasFull(p){
+  return Array.isArray(p?.fullSongs)&&p.fullSongs.length===8&&
+    p.fullSongs.every(pair=>Array.isArray(pair)&&pair.length===2&&
+      pair.every(b=>b instanceof Blob&&b.type==='audio/mpeg'&&b.size>500000&&b.size<7000000));
+}
 function packStore(value){
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open('PracticeRoom-MyMaterial',1);
@@ -89,14 +94,45 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 @media(max-width:880px){.wrap{display:block}.aside nav{grid-template-columns:repeat(3,minmax(0,1fr))}.aside #collection{margin:8px 0 0;padding:6px}.aside{border:none;padding:0}#bar{margin-bottom:12px}.intro h1{font-size:34px}}
 @media(max-width:560px){.aside nav{grid-template-columns:repeat(2,minmax(0,1fr))}#assignment{padding:12px;scroll-margin-top:280px}#assignment p{font-size:15px}#bar{gap:7px}#bar p{flex-basis:100%}#bar button{padding:9px}article{padding:14px 12px}.sheet{font-size:12px}.intro h1{font-size:31px}.mark{min-height:42px}.settings select{min-height:38px}}
 #mode{max-width:100%}.options,.settings{min-width:0}#refreshAudio{background:var(--sage);color:#172319}#backing{line-height:1.45}
+#scope{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid var(--line);border-radius:10px;padding:4px;margin:0 0 14px}
+#scope button{font-weight:600;font-size:16px;border-radius:7px;min-height:43px}
+#scope [aria-pressed=true]{color:#fffdf2;background:var(--g)}
+#fullPanel{margin-bottom:16px;scroll-margin-top:130px}
+#fullPanel .head{padding:0 0 15px;border-bottom:1px solid #fff4}
+#fullPanel .options{margin:16px 0;gap:10px 16px}
+#fullPanel label{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;min-height:42px;cursor:pointer}
+#fullClick{height:22px;width:22px;accent-color:var(--lime);margin:0}
+#fullSpeed{font-size:16px;padding:8px}
+#fullAudio{display:block;width:100%;max-width:100%;height:54px;min-width:0}
+#seek{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
+#seek button,#fullConnect{min-height:42px;border:1px solid #ffffff80;border-radius:7px;padding:6px 13px;font-weight:600;font-size:14px}
+#seek button:hover{background:#ffffff16}
+#fullNote,#fullStatus{font-size:15px;margin-top:13px;line-height:1.5}
+#fullStatus:empty{display:none}
+#fullConnect{margin-top:16px;color:var(--g);background:var(--lime)}
+#fullPanel .muted{font-size:14px;color:#e5ebdf;margin-top:10px}
+@media(max-width:560px){#scope button{font-size:15px}#seek button{flex:1;padding:5px}#fullPanel{scroll-margin-top:190px}}
 </style><div class="room">
 <div class="intro"><div><small id="week"></small><h1>My Material</h1></div><p id="intro"></p></div>
 <div id="bar"><div><small id="packState">8 studies · E♭ standard</small></div><p id="instructions">Your weekly exercises update automatically. No capo. Practice with the click at any speed.</p><button id="refreshAudio" hidden>Connect private mixes</button><span id="status" role="status"></span></div>
+<div id="scope" role="group" aria-label="Practice length"><button id="scopeLoop" aria-pressed="true" aria-controls="loopPanel">Practice loop</button><button id="scopeFull" aria-pressed="false" aria-controls="fullPanel">Full song</button></div>
 <div class="wrap"><div class="aside"><div class="flex"><small id="caption"></small><small id="tally"></small></div><nav aria-label="Song exercises"></nav>
 <button id="collection" hidden>Browse all 8 songs</button>
-<p>On a 15-minute day, use 2 minutes to warm up, 8 on the weekly study and 5 here.</p>
+<div id="loopHelp"><p>On a 15-minute day, use 2 minutes to warm up, 8 on the weekly study and 5 here.</p>
 <details><summary>Playing the grid</summary><p>Tune E♭ A♭ D♭ G♭ B♭ E♭, low to high. Each row is one bar. A four-click count-in starts each exercise. Try the base part first, then the weekly variation. Use a phone or voice recorder to compare takes.</p></details>
-</div><main>
+</div></div><main>
+<article id="fullPanel" hidden>
+<div class="head"><div class="micro">Full song · Lead reduced</div><h2 id="fullName"></h2></div>
+<div id="fullDeck" hidden>
+<div class="options flex"><label><input type="checkbox" id="fullClick">Click</label><label>Speed <select id="fullSpeed" aria-label="Full song speed"><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option></select></label></div>
+<audio id="fullAudio" preload="metadata" playsinline controls aria-label="Full song backing track"></audio>
+<div id="seek"><button data-jump="-10" aria-label="Back 10 seconds">−10 s</button><button data-jump="0">Restart</button><button data-jump="10" aria-label="Forward 10 seconds">+10 s</button></div>
+<p id="fullNote"></p>
+<p class="muted">The lead was reduced from a mixed recording. Some guitar may still come through.</p>
+</div>
+<p id="fullStatus" role="status"></p><button id="fullConnect" hidden>Connect private mixes</button>
+</article>
+<div id="loopPanel">
 <div id="assignment"><div class="micro" id="pair"></div><h2 id="focus"></h2><p id="drill"></p></div>
 <div id="player" hidden><article><div class="head"><h2 id="song"></h2><p id="headline"></p></div>
 <div class="listen"><button id="ref"></button><p id="ear"></p></div>
@@ -112,6 +148,7 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 <details id="more"><summary>Check the base part</summary><p id="baseCheck"></p></details>
 <details class="help"><summary>Make it easier</summary><p id="ease"></p></details></div>
 <div class="goal"><strong>Listening check</strong><p id="pass"></p><div class="marks"><button class="mark" aria-pressed="false">Mark as checked</button><span id="saved" role="status"></span></div></div>
+</div>
 <div class="footline"><span>These checks stay separate from Today.</span><button id="next"></button></div>
 </main></div></div>`;
 class MaterialPanel extends HTMLElement{
@@ -122,6 +159,87 @@ class MaterialPanel extends HTMLElement{
     let pack=null,rows=[],week='',key='',signature='',selection=0,checks={},list=[],library=false;
     let ix=0,ctx,cache=new Map(),token=0,active='',raf,clock,beat,last=-1,player,clicks=[],passCount=0;
     let cards=studies,recordings=[],disposed=false,alternate=false,preference='',originalNote='';
+    const fullAudio=$('#fullAudio');
+    let whole=false,loopHint=$('#instructions').textContent,previousLoop=null,songUrl='',loadId=0;
+    function releaseSong(){
+      ++loadId;
+      fullAudio.onloadedmetadata=null;
+      fullAudio.onerror=null;
+      fullAudio.pause();
+      if(songUrl){
+        fullAudio.removeAttribute('src');
+        fullAudio.load();
+        URL.revokeObjectURL(songUrl);songUrl='';
+      }
+    }
+    function fullMessage(syncing=false){
+      $('#fullConnect').hidden=!navigator.onLine;
+      $('#fullStatus').textContent=!navigator.onLine?'Go online once to sync full recordings on this device.':
+        syncing?'Syncing eight full songs. The first sync may take a minute.':
+        'Full songs sync automatically when signed in. If needed, connect your private mixes here.';
+    }
+    function speedFull(){
+      fullAudio.preservesPitch=true;
+      fullAudio.defaultPlaybackRate=fullAudio.playbackRate=Number($('#fullSpeed').value);
+    }
+    function loadFull(toggle=false){
+      const pos=toggle&&!fullAudio.ended?fullAudio.currentTime:0;
+      const resume=toggle&&!fullAudio.paused;
+      releaseSong();
+      const id=loadId;
+      $('#fullName').textContent=cards[ix].name;
+      $('#fullDeck').hidden=!hasFull(pack);
+      if(!hasFull(pack)){fullMessage(!!frame);return}
+      $('#fullConnect').hidden=true;
+      $('#fullStatus').textContent='';
+      $('#fullNote').textContent=pack.fullNotes?.[ix]||'The click follows the tempo of this take.';
+      const clip=pack.fullSongs[ix][$('#fullClick').checked?1:0];
+      songUrl=URL.createObjectURL(clip);
+      fullAudio.onloadedmetadata=()=>{
+        if(id!==loadId)return;
+        if(pos>0&&Math.abs(fullAudio.currentTime-pos)>.35)fullAudio.currentTime=Math.min(pos,fullAudio.duration);
+        speedFull();
+      };
+      fullAudio.onerror=()=>{
+        if(id!==loadId||!whole)return;
+        $('#fullStatus').textContent='This track could not play. Reconnect your private mixes to try again.';
+        $('#fullConnect').hidden=!navigator.onLine;
+      };
+      fullAudio.src=songUrl;
+      speedFull();
+      if(pos>0)fullAudio.currentTime=pos;
+      if(resume)fullAudio.play().catch(()=>{
+        if(id===loadId&&!fullAudio.error)$('#fullStatus').textContent='Press play to continue.';
+      });
+    }
+    function scope(next){
+      if(whole===next)return;
+      stop();
+      if(next)previousLoop={selection,mode:$('#mode').value,speed:$('#speed').selectedIndex,passes:$('#loops').value,hadAudio:!!pack};
+      else{releaseSong();selection=previousLoop.selection}
+      whole=next;
+      $('#scopeLoop').setAttribute('aria-pressed',String(!whole));
+      $('#scopeFull').setAttribute('aria-pressed',String(whole));
+      $('#loopPanel').hidden=whole;$('#fullPanel').hidden=!whole;
+      paint();
+      if(!whole&&previousLoop.selection===selection){
+        $('#speed').selectedIndex=previousLoop.speed;$('#loops').value=previousLoop.passes;
+        if(previousLoop.hadAudio)$('#mode').value=previousLoop.mode;
+        idle();mixNote();
+      }
+    }
+    $('#scopeLoop').onclick=()=>scope(false);
+    $('#scopeFull').onclick=()=>scope(true);
+    $('#fullConnect').onclick=()=>openAudio();
+    $('#fullClick').onchange=()=>loadFull(true);
+    $('#fullSpeed').onchange=speedFull;
+    fullAudio.onended=()=>{if(waiting)applyWaiting()};
+    fullAudio.onplaying=()=>{$('#fullStatus').textContent=''};
+    for(const b of all('#seek button'))b.onclick=()=>{
+      const offset=Number(b.dataset.jump);
+      if(Number.isFinite(fullAudio.duration))fullAudio.currentTime=offset?Math.min(fullAudio.duration,Math.max(0,fullAudio.currentTime+offset)):0;
+    };
+
     function reduced(){return ['minus','minusClick'].includes($('#mode').value)}
     function mixNote(){
       const desc=alternate&&reduced()?pack.playAlongNotes[ix]:originalNote;
@@ -132,17 +250,18 @@ class MaterialPanel extends HTMLElement{
     const report=msg=>$('#status').textContent=msg;
     let frame=null,audioWindow=null,waitTimer=null,waiting=null,receiving=false;
     function applyWaiting(){
-      if(disposed||active||!waiting)return;
+      if(disposed||active||!fullAudio.paused||!waiting)return;
       const next=waiting;waiting=null;
       const speed=$('#speed').selectedIndex,passes=$('#loops').value;
       pack=next;cards=pack.cards;recordings=pack.recordings;
       alternate=hasBackings(pack);
-      $('#refreshAudio').hidden=alternate||!navigator.onLine;
+      $('#refreshAudio').hidden=(alternate&&hasFull(pack))||!navigator.onLine;
       for(const opt of all('#mode option[value^="minus"]'))opt.disabled=!alternate;
       $('#packState').textContent='8 songs · Private audio';
       $('#instructions').textContent=alternate?
         'Choose Lead reduced to play your part over the band. Hear passage always plays the original recording.':
         'E♭ standard · no capo. Full band and click are available while private mixes sync.';
+      loopHint=$('#instructions').textContent;
       paint();
       $('#speed').selectedIndex=speed;$('#loops').value=passes;idle();
     }
@@ -157,7 +276,8 @@ class MaterialPanel extends HTMLElement{
     }
     function fallback(){
       clearFrame();
-      if(pack&&!alternate&&!disposed)$('#refreshAudio').hidden=!navigator.onLine;
+      if(!disposed&&(!alternate||!hasFull(pack)))$('#refreshAudio').hidden=!navigator.onLine;
+      if(whole&&!hasFull(pack)&&!disposed)fullMessage();
       if(!pack&&!waiting&&!disposed)report(navigator.onLine?'All exercises are ready. Private audio may require ChatGPT sign-in.':'Offline · All eight studies work with the click.');
     }
     function connect(){
@@ -168,16 +288,16 @@ class MaterialPanel extends HTMLElement{
       frame.title='Private recording sync';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin');
       frame.referrerPolicy='no-referrer';
-      frame.src=audioOrigin+'/connect.html?v=3#connect';
+      frame.src=audioOrigin+'/connect.html?v=4#connect';
       frame.onerror=fallback;
       frame.style.display='none';
       root.append(frame);
       waitTimer=setTimeout(fallback,20000);
     }
     function openAudio(){
-      stop();
+      stop();fullAudio.pause();
       if(!navigator.onLine){report('The click works offline. Recordings can sync when the connection returns.');return}
-      const href=audioOrigin+'/connect.html?v=3#connect-'+(ix+1);
+      const href=audioOrigin+'/connect.html?v=4#connect-'+(ix+1)+(whole?'-full':'');
       audioWindow=window.open(href,'_blank');
       if(!audioWindow){
         $('#status').replaceChildren();
@@ -189,10 +309,11 @@ class MaterialPanel extends HTMLElement{
         (e.source!==frame?.contentWindow&&e.source!==audioWindow))return;
       const msg=e.data;
       if(!msg||typeof msg.version!=='string'||!/^mm-[a-z0-9.-]{1,42}$/i.test(msg.version))return;
-      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:3},audioOrigin);
+      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:4},audioOrigin);
       if(msg.kind==='pr:ready'){
-        if(pack?.syncVersion===msg.version&&alternate&&e.source===frame?.contentWindow){clearFrame();return}
-        clearTimeout(waitTimer);waitTimer=setTimeout(fallback,90000);
+        if(pack?.syncVersion===msg.version&&alternate&&hasFull(pack)&&e.source===frame?.contentWindow){clearFrame();return}
+        clearTimeout(waitTimer);waitTimer=setTimeout(fallback,180000);
+        if(whole&&!hasFull(pack))fullMessage(true);
         reply('pr:request');return;
       }
       if(msg.kind==='pr:unavailable'){fallback();return}
@@ -202,11 +323,15 @@ class MaterialPanel extends HTMLElement{
         receiving=false;clearFrame();return;
       }
       const extra=hasBackings(msg.pack);
-      if(alternate&&!extra){receiving=false;clearFrame();return}
+      if((alternate&&!extra)||(hasFull(pack)&&!hasFull(msg.pack))){receiving=false;clearFrame();return}
       const incoming={format:msg.pack.format,cards:msg.pack.cards,recordings:msg.pack.recordings,syncVersion:msg.version};
       if(extra){
         incoming.playAlong=msg.pack.playAlong;
         incoming.playAlongNotes=msg.pack.playAlongNotes;
+      }
+      if(extra&&hasFull(msg.pack)){
+        incoming.fullSongs=msg.pack.fullSongs;
+        if(Array.isArray(msg.pack.fullNotes)&&msg.pack.fullNotes.length===8&&msg.pack.fullNotes.every(t=>text(t)&&t.length<400))incoming.fullNotes=msg.pack.fullNotes;
       }
       let saved=true;
       try{await packStore(incoming)}catch{saved=false}
@@ -214,7 +339,7 @@ class MaterialPanel extends HTMLElement{
       if(disposed)return;
       waiting=incoming;applyWaiting();
       report(!saved?'Recordings available for this session.':active?'Recordings ready after this pass.':'');
-      reply('pr:stored');
+      if(hasFull(incoming))reply('pr:stored');
       clearFrame();
     }
     window.addEventListener('message',receive);
@@ -242,18 +367,23 @@ class MaterialPanel extends HTMLElement{
     function paint(){
       if(cards.length)stop();
       const ordered=rows.map(x=>x.slot);
-      list=(library||!rows.length)?cards.map(x=>x.slot):ordered;
+      list=(whole||library||!rows.length)?cards.map(x=>x.slot):ordered;
       if(!list.includes(selection+1))selection=list[0]-1||0;
       if(!list.length)selection=0;
+      $('#collection').hidden=whole||!rows.length;
+      $('#loopHelp').hidden=$('#tally').hidden=$('.footline span').hidden=whole;
+      $('#caption').textContent=whole?'All 8 songs':library||!rows.length?'Song library':'This week';
+      if(!whole&&loopHint)$('#instructions').textContent=loopHint;
+      if(whole)$('#instructions').textContent='Play along from start to finish with the lead reduced. Switch the click on or off at any point.';
       $('#collection').textContent=library?'Show this week':'Browse all 8 songs';
-      $('#caption').textContent=library||!rows.length?'Song library':'This week';
-      $('#intro').textContent=rows.length?'Five minutes per session. Sunday is open for a replay or a day off.':'Choose any song to practice. Weekly sessions appear here when a plan with My Material is accepted.';
+      $('#intro').textContent=whole?'The click follows each recording, including changes in tempo.':rows.length?'Five minutes per session. Sunday is open for a replay or a day off.':'Choose any song to practice. Weekly sessions appear here when a plan with My Material is accepted.';
       $('nav').replaceChildren();
       for(const id of list){
         const b=document.createElement('button'),j=ordered.indexOf(id),c=cards[id-1];
         b.innerHTML='<small></small><b></b><span></span>';
-        b.children[0].textContent=j<0?'Free practice':days[j];
+        b.children[0].textContent=whole?String(id).padStart(2,'0'):j<0?'Free practice':days[j];
         b.children[1].textContent=c?c.name:rows[j].focus;
+        b.children[2].hidden=whole;
         b.children[2].textContent=c?(rows[j]?.focus||c.tag):'Exercise '+id;
         b.onclick=()=>choose(id-1);
         $('nav').append(b);
@@ -287,6 +417,7 @@ class MaterialPanel extends HTMLElement{
       const next=list[(list.indexOf(id)+1)%list.length];
       $('#next').textContent='Next · '+(cards[next-1]?.name||rows.find(x=>x.slot===next).focus)+' →';
       refresh();
+      if(whole){loadFull();return}
       if(!c)return;
       for(const k of ['headline','ear','pattern'])$('#'+k).textContent=c[k];
       $('#song').textContent=c.name;
@@ -307,7 +438,7 @@ class MaterialPanel extends HTMLElement{
     }
     $('.mark').onclick=()=>{checks[ix+1]=!checks[ix+1];$('#saved').textContent=write(key,checks)?'Saved here':'This session only';refresh()};
     $('#collection').onclick=()=>{library=!library;paint()};
-    $('#next').onclick=()=>{choose(list[(list.indexOf(ix+1)+1)%list.length]-1);$('#assignment').scrollIntoView({block:'start'})};
+    $('#next').onclick=()=>{choose(list[(list.indexOf(ix+1)+1)%list.length]-1);$(whole?'#fullPanel':'#assignment').scrollIntoView({block:'start'})};
     function refLabel(){
       $('#ref').innerHTML=pack?'Hear passage<small></small>':'Private audio<small></small>';
       $('#ref').setAttribute('aria-label',(pack?'Hear the reference at ':'Open private recordings for ')+cards[ix].source);
@@ -401,17 +532,17 @@ async function start(kind){
  draw()
  }catch(err){console.error(err);stop();$('#cue').textContent='Audio unavailable. Stop and retry, or use the click alone.'}
 }
-$('#ref').onclick=()=>pack?start('listen'):openAudio();$('#play').onclick=()=>start('drill');all('select').forEach(el=>el.onchange=stop);
+$('#ref').onclick=()=>pack?start('listen'):openAudio();$('#play').onclick=()=>start('drill');all('#player select').forEach(el=>el.onchange=stop);
 $('#mode').onchange=()=>{stop();preference=reduced()?$('#mode').value:'';mixNote()};
 
-    function escape(e){if(e.key==='Escape'&&cards.length)stop()}
-    function leave(){if(cards.length)stop()}
+    function escape(e){if(e.key==='Escape'&&cards.length)leave()}
+    function leave(){if(cards.length)stop();fullAudio.pause()}
     document.addEventListener('keydown',escape);
     window.addEventListener('pagehide',leave);
     this.dispose=()=>{
       disposed=true;
       releaseBridge();
-      leave();
+      leave();releaseSong();
       document.removeEventListener('keydown',escape);
       window.removeEventListener('pagehide',leave);
       cache.clear();if(ctx)ctx.close().catch(()=>{});
