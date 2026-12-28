@@ -34,7 +34,7 @@ function isPack(v){
       Array.isArray(c.bars)&&c.bars.length>0&&c.bars.length<=16&&c.bars.every(t=>text(t)&&t.split('|').length===4)&&
       Array.isArray(c.cue)&&c.cue.length===c.bars.length&&c.cue.every(text)&&
       Array.isArray(c.steps)&&c.steps.length===3&&c.steps.every(r=>Array.isArray(r)&&r.length===2&&r.every(text))&&
-      Array.isArray(sounds)&&sounds.length===(i===3?1:4)&&sounds.every(s=>text(s)&&s.startsWith('UklGR')&&s.length>100);
+      Array.isArray(sounds)&&(sounds.length===4||(i===3&&sounds.length===1))&&sounds.every(s=>text(s)&&s.startsWith('UklGR')&&s.length>100);
   });
 }
 function packStore(value){
@@ -149,7 +149,7 @@ class MaterialPanel extends HTMLElement{
       frame.title='Private recording sync';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin');
       frame.referrerPolicy='no-referrer';
-      frame.src=audioOrigin+'/connect.html#connect';
+      frame.src=audioOrigin+'/connect.html?v=2#connect';
       frame.onerror=fallback;
       frame.style.display='none';
       root.append(frame);
@@ -158,7 +158,7 @@ class MaterialPanel extends HTMLElement{
     function openAudio(){
       stop();
       if(!navigator.onLine){report('The click works offline. Recordings can sync when the connection returns.');return}
-      const href=audioOrigin+'/connect.html#connect-'+(ix+1);
+      const href=audioOrigin+'/connect.html?v=2#connect-'+(ix+1);
       audioWindow=window.open(href,'_blank');
       if(!audioWindow){
         $('#status').replaceChildren();
@@ -170,15 +170,18 @@ class MaterialPanel extends HTMLElement{
         (e.source!==frame?.contentWindow&&e.source!==audioWindow))return;
       const msg=e.data;
       if(!msg||typeof msg.version!=='string'||!/^mm-[a-z0-9.-]{1,42}$/i.test(msg.version))return;
-      const reply=kind=>e.source.postMessage({kind,version:msg.version},audioOrigin);
+      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:2},audioOrigin);
       if(msg.kind==='pr:ready'){
-        if(pack?.syncVersion===msg.version&&e.source===frame?.contentWindow){clearFrame();return}
+        if(pack?.syncVersion===msg.version&&recordings.every(r=>r.length===4)&&e.source===frame?.contentWindow){clearFrame();return}
         clearTimeout(waitTimer);waitTimer=setTimeout(fallback,90000);
         reply('pr:request');return;
       }
       if(msg.kind==='pr:unavailable'){fallback();return}
       if(msg.kind!=='pr:library'||!isPack(msg.pack)||receiving)return;
       receiving=true;
+      if(pack&&recordings.every(r=>r.length===4)&&msg.pack.recordings.some(r=>r.length<4)){
+        receiving=false;clearFrame();return;
+      }
       const incoming={format:msg.pack.format,cards:msg.pack.cards,recordings:msg.pack.recordings,syncVersion:msg.version};
       let saved=true;
       try{await packStore(incoming)}catch{saved=false}
@@ -264,8 +267,9 @@ class MaterialPanel extends HTMLElement{
       $('#song').textContent=c.name;
       refLabel();$('#ease').textContent=c.back;
       $('.help').open=false;
-      $('#backing').textContent=c.note;
-      const clickOnly=!pack||recordings[ix].length===1;
+      $('#backing').textContent=pack&&recordings[ix].length===1?
+        'Four bars at 70 BPM. Let the band play the moving bass, or play your own low pedal with the click alone.':c.note;
+      const clickOnly=!pack;
       $('#mode').value=clickOnly?'click':'both';$('#mode').disabled=clickOnly;
       $('#speed').selectedIndex=c.start;$('#loops').value=i===0?'4':'3';
       $('#key').textContent=i===5?'String / fret · 8 → 10 stays on string 2. 8 → 9* crosses from string 2 to string 3.':'String / fret · 1 is the thinnest string. Count through every rest.';
@@ -286,7 +290,60 @@ class MaterialPanel extends HTMLElement{
 function tempo(){return cards[ix].bpm*[.75,.9,1][$('#speed').selectedIndex]}
 function idle(){let bpm=Math.round(tempo()*10)/10;$('#bpm').textContent=bpm+' BPM';$('#cue').textContent='4 clicks in · '+cards[ix].bars.length+' bars per pass'}
 function stop(){token++;active='';cancelAnimationFrame(raf);if(player){try{player.stop()}catch(e){}player=null}clicks.forEach(a=>{try{a.stop()}catch(e){}});clicks=[];$('#play').textContent='Start practice';$('#play').classList.remove('stop');refLabel();$('#ref').classList.remove('playing');all('.here,.beat,.on').forEach(x=>x.classList.remove('here','beat','on'));last=-1;idle();if(waiting)queueMicrotask(applyWaiting)}
-async function audio(id,slot){const key=id+'-'+slot;if(cache.has(key))return cache.get(key);let s=atob(recordings[id][slot]),a=new Uint8Array(s.length);for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);const buf=await ctx.decodeAudioData(a.buffer);cache.set(key,buf);return buf}
+// If an older device has only the four-bar reference, preserve pitch while
+// fitting the recording to the beat grid until the private mix refreshes.
+function fitCachedIntro(buf,rate){
+  const sr=buf.sampleRate;
+  const grid=[.023,.927,1.802,2.680,3.581,4.481,5.335,6.219,7.078,7.968,8.809,9.677,10.55,11.436,12.288,13.17,13.998];
+  const step=sr*60/(70*rate);
+  const result=ctx.createBuffer(1,Math.round(step*16),sr);
+  const input=buf.getChannelData(0),out=result.getChannelData(0);
+  const hop=Math.round(.024*sr),radius=Math.round(.009*sr);
+  const jump=Math.max(1,Math.round(sr/12000)),fade=new Float32Array(hop);
+  for(let i=0;i<hop;i++)fade[i]=.5-.5*Math.cos(Math.PI*i/hop);
+  for(let pos=0;pos<out.length;pos+=hop){
+    const beat=pos/step,n=Math.min(15,Math.floor(beat));
+    const center=Math.round(sr*(grid[n]+(grid[n+1]-grid[n])*(beat-n)));
+    let start=center,best=-Infinity;
+    if(pos){
+      // Match consecutive grains by waveform similarity to avoid pitch shifts.
+      const end=Math.min(center+radius,input.length-hop);
+      for(let k=Math.max(0,center-radius);k<=end;k+=jump){
+        let corr=0,power=1e-9;
+        for(let j=0;j<hop&&pos+j<out.length;j+=jump*2){
+          const sample=input[k+j];
+          corr+=out[pos+j]*sample;power+=sample*sample;
+        }
+        const score=corr/Math.sqrt(power);
+        if(score>best){best=score;start=k}
+      }
+    }
+    const limit=Math.min(hop*2,out.length-pos,input.length-start);
+    for(let j=0;j<limit;j++){
+      const mix=pos&&j<hop?fade[j]:1;
+      out[pos+j]=out[pos+j]*(1-mix)+input[start+j]*mix;
+    }
+  }
+  for(let j=0;j<Math.round(.004*sr);j++){
+    const gain=j/(.004*sr);
+    out[j]*=gain;out[out.length-1-j]*=gain;
+  }
+  return result;
+}
+async function audio(id,slot){
+  const key=id+'-'+slot;
+  if(cache.has(key))return cache.get(key);
+  const row=recordings[id];
+  if(slot>0&&row.length===1){
+    const base=await audio(id,0);
+    const fixed=fitCachedIntro(base,[.75,.90,1][slot-1]);
+    cache.set(key,fixed);return fixed;
+  }
+  const s=atob(row[slot]),a=new Uint8Array(s.length);
+  for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);
+  const buf=await ctx.decodeAudioData(a.buffer);
+  cache.set(key,buf);return buf;
+}
 function source(buf,loop,volume){let p=ctx.createBufferSource();p.buffer=buf;p.loop=loop;let g=ctx.createGain();g.gain.value=volume;p.connect(g);g.connect(ctx.destination);return p}
 function ticks(period,beatsN,when,until,volume){
  const len=Math.round(ctx.sampleRate*period*beatsN),buff=ctx.createBuffer(1,len,ctx.sampleRate),v=buff.getChannelData(0);
