@@ -276,5 +276,43 @@
         }
       ]
     }
+  ],
+  "myMaterial": [
+    {
+      "slot": 1,
+      "focus": "Attack and release",
+      "drill": "Use the riff’s clipped attack on two notes in bars 3 and 7. Mute on each offbeat. Once both answers match, omit the second answer for one pass.",
+      "check": "Four matched answers, then one pass with no pickup into the empty gap."
+    },
+    {
+      "slot": 2,
+      "focus": "Bend and hold",
+      "drill": "Sing the target first. Bend up to it and hold through the bar line. Try one pass with a still note, then start narrow vibrato on beat 2 of the second bar.",
+      "check": "Three bends match the fretted target without a dip when vibrato begins."
+    },
+    {
+      "slot": 3,
+      "focus": "Follow one voice",
+      "drill": "Listen for the shift from major to minor. Keep the lower voice still and sing the falling top note. On the next pass, enter only when the minor chord arrives.",
+      "check": "Two cycles with a steady lower voice and one clean late entrance."
+    },
+    {
+      "slot": 4,
+      "focus": "Develop a motif",
+      "drill": "Over a steady bass pulse, play the opening figure, thin out its rhythm, leave only bass in bar 3 and bring the figure back in bar 4. Try two final notes.",
+      "check": "Record two cycles. Can you sing the returning figure and pick the stronger ending?"
+    },
+    {
+      "slot": 5,
+      "focus": "Hand off to the voice",
+      "drill": "Start two bars before the handoff. Compare the original overlap, a hard stop on the crash with a short answer in bar 6, and silence after the crash. Use the click or play with the band for the comparison.",
+      "check": "Pick the take where you can follow the first words and still remember the guitar part."
+    },
+    {
+      "slot": 6,
+      "focus": "One idea in eight bars",
+      "drill": "Sing three notes. Play them twice, change just the last note on the third statement and sustain the original ending on the fourth. Leave every even bar open.",
+      "check": "Record eight bars. Sing back the idea and identify the one changed note by ear."
+    }
   ]
 }
