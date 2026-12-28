@@ -1,222 +1,223 @@
 {
   "schema": 1,
-  "weekOf": "2026-12-21",
-  "publishedAt": "2026-12-21",
+  "weekOf": "2026-12-28",
+  "publishedAt": "2026-12-28",
   "curriculum": [
     {
       "category": "Contemporary riff",
-      "title": "Chaise Longue",
-      "artist": "Wet Leg",
+      "title": "Wild Child — main riff",
+      "artist": "The Black Keys",
       "objectives": [
-        "Learn the first full distorted guitar figure after the bass-led opening",
-        "Separate accented attacks from silence",
-        "Loop four clean repetitions at 80 BPM or faster",
-        "Try a two-guitar arrangement without doubling the bass"
+        "Learn the first complete distorted riff cycle",
+        "Play the chord attacks and rests distinctly at a comfortable tempo",
+        "Loop the riff four times with consistent dynamics",
+        "Try a single-note reduction that leaves space for the bass"
       ],
       "resources": [
         {
           "type": "text",
-          "title": "Find the entrance",
-          "summary": "Hear the change in texture before learning the notes.",
+          "title": "Map the riff before adding gain",
+          "summary": "Learn a small complete phrase rather than the whole song.",
           "body": [
-            "Listen to the first minute and mark the point where the full guitar texture enters. Start with Hester Chambers's lead-guitar track in the linked tab; learn one complete repeating figure, not the whole arrangement.",
-            "Standard tuning is supported by the published chord arrangement; the exact studio setup has not been independently established. On your E-flat standard guitar, keep the same frets for solo practice or put a capo at fret 1 and read frets relative to the capo to match an E-standard chart."
+            "Listen to the first recurring distorted guitar figure. Mark its beginning and end by ear, then use the written intro transcription to check the fret positions. The published chart uses standard tuning; the exact studio tuning is not independently established.",
+            "On the E-flat standard Strat, use a capo at fret one and count tab frets relative to it, or leave the capo off and practice the shapes a semitone lower. If matching the recording, compare the first note by ear before committing to a position."
           ]
         },
         {
           "type": "text",
-          "title": "Make the rhythm feel big",
-          "summary": "Build right-hand control with a small number of notes.",
+          "title": "Attack, release and silence",
+          "summary": "Separate short attacks from ringing notes.",
           "body": [
-            "Set the click to 80 BPM and count straight eighths. Clap the attacks of the figure, then play the rhythm on a muted string before adding notes. Preserve every gap rather than filling it with noise.",
-            "Play four repeats with the bridge pickup and moderate drive. Compare accented downstrokes with alternating strokes; choose the approach that stays relaxed at the faster tempo. Increase by 5 BPM only after four clean repetitions."
+            "Set a metronome around 65 BPM as a starting exercise, not as the song tempo. Tap the pulse and speak the riff rhythm before playing. Work on the smallest group of attacks that repeats.",
+            "Play with a clean tone first. Stop the notes with a small relaxation of the fretting hand and use the picking-hand palm to suppress unused low strings. Gradually add gain; the silence should remain just as clear."
           ]
         },
         {
           "type": "text",
-          "title": "Two guitars, different jobs",
-          "summary": "Translate the post-punk arrangement into your band's sound.",
+          "title": "Build a two-guitar arrangement",
+          "summary": "Use a reduced single-note part and a chord response.",
           "body": [
-            "Have the rhythm guitar sustain or chop a simple chord while your lead part supplies a contrasting figure. Leave space for Alejandro's bass; do not assume that the guitar needs to repeat every bass note.",
-            "Try the same figure clean and distorted. Record twenty seconds of each, then choose the version whose attack is most intelligible. The contrast between a restrained verse and a loud entrance matters more than maximum gain."
+            "Play one cycle with the original chord texture, then one cycle with only the bottom note of each grip. Notice which attacks still identify the phrase without the extra strings.",
+            "For band practice, let the bass carry the lowest register. Try a higher octave or a short answering accent on lead guitar instead of doubling every attack. Record four cycles and listen for the groove, not just the notes."
           ]
         },
         {
           "type": "link",
-          "title": "MusicRadar — How Wet Leg's breakout hit was written",
-          "summary": "Public article about the guitar entrance, minimal rhythm part, and fast attack.",
-          "href": "https://www.musicradar.com/artists/its-quite-funny-when-people-ask-us-what-it-means-we-had-no-clue-that-it-would-connect-with-so-many-people-how-wet-legs-breakout-hit-was-created-in-teenage-sleepover-mode-and-written-in-a-single-day"
+          "title": "GuitarTwitt — Wild Child intro tab",
+          "summary": "Readable standard-tuning riff chart; compare the pitch with the record.",
+          "href": "https://guitartwitt.com/the-black-keys-wild-child-tab-intro/"
         },
         {
           "type": "link",
-          "title": "Andy Guitar — Chaise Longue",
-          "summary": "Simplified chord lesson; use the lead tab for the assigned figure.",
-          "href": "https://www.andyguitar.co.uk/videos/wet-leg-chaise-longue-1"
+          "title": "The Black Keys — Wild Child official audio",
+          "summary": "Reference for attack, rests and tone.",
+          "href": "https://www.youtube.com/watch?v=2TMFxzzCJ2k"
         }
       ],
       "tabLinks": [
         {
-          "title": "Open Chaise Longue TAB · Songsterr",
-          "href": "https://www.songsterr.com/a/wsa/wet-leg-chaise-longue-tab-s507660",
-          "note": "Choose Hester Chambers lead guitar. Community transcription; check track tuning."
+          "title": "Open Wild Child TAB · Songsterr",
+          "href": "https://www.songsterr.com/a/wsa/black-keys-wild-child-tab-s522440",
+          "note": "Overdriven guitar transcription; use intro/main riff and check tuning against audio."
         }
       ]
     },
     {
       "category": "Lead guitar",
-      "title": "Little Wing — opening solo phrase",
-      "artist": "Jimi Hendrix",
+      "title": "Europa — opening melodic sentence",
+      "artist": "Carlos Santana",
       "objectives": [
-        "Learn the first two bars of the closing solo",
-        "Match the rhythm and bend targets by ear",
-        "Play a short answer using a chord tone"
+        "Learn the opening melodic sentence rather than the whole instrumental",
+        "Match three sustained note endings to the reference",
+        "Use delayed, controlled vibrato and accurate target pitches",
+        "Create a two-bar answer with a contrasting rhythm"
       ],
       "resources": [
         {
           "type": "text",
-          "title": "Sing the solo entrance",
-          "summary": "Learn a small statement rather than the full solo.",
+          "title": "Sing the phrase, then find the notes",
+          "summary": "Use the opening melody as a vocal model.",
           "body": [
-            "Stay in E-flat standard, the tuning of the original recording. Listen to the solo entrance after the sung section; stop after its first two bars. Sing the phrase, including the pauses, before consulting the linked as-recorded tab.",
-            "Divide the two bars into two short fragments. Play each at a comfortable tempo, then join them without pausing at the seam. If a bend appears, listen to its destination before reproducing the motion."
+            "Listen to the first complete melodic sentence in the instrumental, stopping at the first clear resting point. Hum it until you can anticipate the next note, then check the lead transcription. Standard-tuning arrangements are available; the original studio tuning is not independently confirmed.",
+            "Use a capo at fret one on your E-flat standard guitar to read a standard-tuning chart relative to the capo, or move closed-position notes one fret higher. Practice without backing if playing the shapes untransposed."
           ]
         },
         {
           "type": "text",
-          "title": "Bend and vibrato calibration",
-          "summary": "Train pitch accuracy and a vocal attack.",
+          "title": "Sustain without rushing the vibrato",
+          "summary": "Practice note endings and dynamics.",
           "body": [
-            "On your B-flat string, fret 10 sounds A-flat and fret 12 sounds B-flat. Play fret 12 first, then bend fret 10 until it reaches the same pitch. This is an original calibration exercise, not a Hendrix transcription.",
-            "Use the ring finger with support from the fingers behind it. Alternate a held bent note and a held unbent note. Add restrained vibrato after the pitch settles; record the result and listen for sharp or flat arrivals."
+            "Choose a long note from the phrase. Pick gently, allow the pitch to settle, then introduce even vibrato. Compare a narrow vibrato to a slightly wider one; both should remain intentional and centered around the intended pitch.",
+            "Use the neck pickup and moderate overdrive. If a note dies too soon, check fretting pressure and picking position before adding gain. Practice the phrase at a comfortable speed and keep the pauses intact."
           ]
         },
         {
           "type": "text",
-          "title": "Answer a chord, not a scale box",
-          "summary": "Build a two-bar response that follows the harmony.",
+          "title": "Make a melodic answer",
+          "summary": "Transfer the articulation to your own lead vocabulary.",
           "body": [
-            "Play an E minor shape followed by a G major shape; in your tuning these sound E-flat minor and G-flat major. Use fret 8 on the B-flat string (G-flat) as a shared chord tone, then fret 7 on the high E-flat string (B-flat) as another shared tone.",
-            "Create a short response to the studied phrase by landing on one of those tones when the harmony changes. Keep the response shorter than the original and leave one full beat of silence."
+            "End the learned phrase, leave one beat of space, and sing a different answer using only two or three notes. Use a longer last note than in the original answer so the shape has its own identity.",
+            "Repeat over a simple minor chord vamp in E-flat standard. Aim for consistent pitch and expressive note duration. Record one take with no vibrato and another with delayed vibrato, then compare."
           ]
         },
         {
           "type": "link",
-          "title": "Garret's Guitar Lessons — Little Wing solo tutorial",
-          "summary": "Public written overview and video; instructor plays in E standard using the same shapes, so his audio is a semitone higher.",
-          "href": "https://garretsguitarlessons.com/lessons/little-wing-by-jimi-hendrix-solo-tutorial/"
+          "title": "Guitar Lessons 365 — Europa phrase-by-phrase lesson",
+          "summary": "Written practice notes and two lesson videos.",
+          "href": "https://guitarlessons365.com/santana-europa-guitar-lesson-earths-cry-heavens-smile/"
         },
         {
           "type": "link",
-          "title": "Mr Tabs — Little Wing",
-          "summary": "Public tuning and lesson page; some downloadable extras are paid.",
-          "href": "https://www.mrtabs.com/guitar-tab/jimi-hendrix-little-wing/"
+          "title": "GuitarTabsExplorer — Europa",
+          "summary": "Readable community standard-tuning transcription.",
+          "href": "https://www.guitartabsexplorer.com/santana/europa-tab"
         }
       ],
       "tabLinks": [
         {
-          "title": "Open Little Wing TAB · Songsterr",
-          "href": "https://www.songsterr.com/a/wsa/jimi-hendrix-little-wing-as-recorded-tab-s600084",
-          "note": "As-recorded community version; original tuning E-flat standard. Locate closing solo."
+          "title": "Open Europa TAB · Songsterr",
+          "href": "https://www.songsterr.com/a/wsa/carlos-santana-europa-tab-s92229",
+          "note": "Solo guitar track; select opening melody, check against studio recording."
         }
       ]
     },
     {
       "category": "Applied theory",
-      "title": "Sixteenth-note syncopation through Good Times",
-      "artist": "Chic / Nile Rodgers",
+      "title": "Modal mixture — the borrowed minor iv in Creep",
+      "artist": "Radiohead",
       "objectives": [
-        "Count a continuous sixteenth-note grid",
-        "Accent weak subdivisions without losing quarter-note pulse",
-        "Learn one short rhythm-guitar cell from the example",
-        "Transfer the accent pattern to a heavy riff"
+        "Identify the major IV and borrowed minor iv in the repeating progression",
+        "Hear the chromatic descent from E to E-flat to D in standard-pitch G major",
+        "Play a compact upper-string voice-leading reduction",
+        "Apply major-to-minor IV motion in a different original progression"
       ],
       "resources": [
         {
           "type": "text",
-          "title": "Where the accent lands",
-          "summary": "Distinguish subdivision from accent.",
+          "title": "One chord changes the emotional color",
+          "summary": "Compare IV with iv in a major key.",
           "body": [
-            "Count 1 e and a, 2 e and a, 3 e and a, 4 e and a while tapping your foot on the numbers. Syncopation shifts emphasis away from expected strong beats, including by sustaining a note across a beat or accenting a weak subdivision.",
-            "Listen to the opening rhythm guitar of Good Times and focus on the contrast between chord attacks and short muted strokes. The source transcription is E standard; use a capo at fret 1 on your E-flat guitar for recording pitch or play unchanged shapes a semitone low."
+            "The repeating progression in Creep is commonly charted as G, B, C, Cm. In G major, C major is IV; C minor is iv borrowed from parallel G minor. The third of the C chord falls from E to E-flat, while C and G remain common tones. The B major chord is another chromatic color, distinct from the borrowed iv.",
+            "These are standard-pitch names. With the same shapes in E-flat standard and no capo, the progression sounds G-flat, B-flat, B, B minor. The intervals and Roman numerals remain identical. Use capo one to match the standard-tuning chart."
           ]
         },
         {
           "type": "text",
-          "title": "One chord, sixteen motions",
-          "summary": "Learn a repeatable original coordination pattern.",
+          "title": "Hear a descending inner voice",
+          "summary": "Reduce the harmony to its changing note.",
           "body": [
-            "Fret a compact E minor triad shape on the top three strings: G-string fret 4, B-string fret 5, high E-string fret 3. In E-flat tuning without a capo this sounds E-flat minor. Lightly release fretting pressure without lifting the fingers off the strings to make muted strokes.",
-            "At 60 BPM, move your hand down-up continuously through every sixteenth. In the original grid below, X means a pitched chord accent and x is a muted brush. Then move the third accent one subdivision earlier and listen to how the groove changes."
-          ],
-          "tab": "Count: 1 e & a 2 e & a 3 e & a 4 e & a\nStroke:D U D U D U D U D U D U D U D U\nSound: X x x X x x X x x X x x X x x x"
+            "In standard shape notation, play a C major shape followed by C minor, then G major. Sing E, E-flat, D while the chords change. On E-flat standard without capo, these pitches sound E-flat, D, D-flat respectively.",
+            "For an original isolated exercise, use the three middle-string grips below over a bassist playing the shape roots C, C, G. Hold each for four beats. The D-string note descends one fret at each change; listen for the common G on the third string. The shapes deliberately omit doubled roots.",
+            "Eb|-------------|\nBb|--1---1---0--|\nGb|--0---0---0--|\nDb|--2---1---0--|\nAb|-------------|\nEb|-------------|"
+          ]
         },
         {
           "type": "text",
-          "title": "Make funk useful for grunge",
-          "summary": "Apply the same timing to distortion.",
+          "title": "Transfer modal mixture to a band chorus",
+          "summary": "Use a borrowed minor chord without abandoning the tonal center.",
           "body": [
-            "Use the same accent grid on a low-string power chord. Replace muted brushes with silence by lifting fretting pressure and stopping the strings. Keep the picking hand moving even when there is no sound.",
-            "Record four bars of the clean upper-string version followed by four bars of the heavy low-string version. The drummer should be able to keep the same pulse through both. This is a practical link between disco guitar and alternative-rock rhythm."
+            "Choose a different major key, such as D shape. Play D, G, G minor, D with one bar per chord. In E-flat standard that sounds D-flat, G-flat, G-flat minor, D-flat. Notice the third of G major drops from B to B-flat in shape notation.",
+            "Let rhythm guitar play the chords and isolate the descending voice B, B-flat, A in the lead part. Keep the bass and rhythm consistent. Compare the minor-IV version with an all-major version and note the difference."
           ]
         },
         {
           "type": "link",
-          "title": "Open Music Theory 2e — Other Rhythmic Essentials",
-          "summary": "Open textbook chapter; read the Syncopation subsection.",
-          "href": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_%28Gotham_et_al.%29/01%3A_Fundamentals/1.11%3A_Other_Rhythmic_Essentials"
+          "title": "Open Music Theory — Modal mixture",
+          "summary": "Core theory reading about borrowing from a parallel key.",
+          "href": "https://openmusictheory.github.io/modalMixture.html"
         },
         {
           "type": "link",
-          "title": "Your Guitar Academy — Nile Rodgers: Good Times",
-          "summary": "Free written chord and strumming lesson with video.",
-          "href": "https://yourguitaracademy.com/courses/nile-rogers/lessons/good-times-guitar-lesson"
+          "title": "JustinGuitar — Creep guitar lesson",
+          "summary": "Public lesson page with chord and arrangement guidance; detailed paid tabs are optional.",
+          "href": "https://www.justinguitar.com/songs/radiohead-creep-chords-tabs-guitar-lesson-sb-324"
         }
       ],
       "tabLinks": [
         {
-          "title": "Open Good Times TAB · Songsterr",
-          "href": "https://www.songsterr.com/a/wsa/chic-good-times-tab-s4942",
-          "note": "Nile Rodgers clean guitar; musical example, not the original exercise. E standard chart."
+          "title": "Open Creep TAB · Songsterr",
+          "href": "https://www.songsterr.com/a/wsa/radiohead-creep-tab-s97",
+          "note": "Ed O'Brien rhythm track; example song, not the original voice-leading exercise."
         }
       ]
     },
     {
       "category": "Songwriting",
-      "title": "The offbeat riff and answering dyads",
+      "title": "Pedal point with moving upper dyads",
       "artist": "Original band exercise",
       "objectives": [
-        "Create a two-bar low-register motif",
-        "Move the second attack to a weak subdivision",
-        "Write a high-register answer in the gaps",
-        "Record a 20-second demo"
+        "Write a four-bar motif over a fixed low E-flat pedal",
+        "Use a chromatic upper voice with one common tone",
+        "Arrange independent rhythm and lead guitar roles",
+        "Record a 20-second version with a deliberate resolution"
       ],
       "resources": [
         {
           "type": "text",
-          "title": "A riff with an empty downbeat",
-          "summary": "Start from a simple original pattern in E-flat standard.",
+          "title": "One bass note, changing tension",
+          "summary": "Build an original riff with a stationary foundation.",
           "body": [
-            "Use the open low E-flat string, fret 3 (G-flat) and fret 5 (A-flat). Each column below is an eighth note; a dash means rest or silence. Cut each note before the next column, rather than letting it sustain accidentally.",
-            "Count the empty first beat entrance carefully. Repeat both bars at 85 BPM. Once it grooves, change just one rest to an attack or one attack to a rest; do not add any new pitches yet."
-          ],
-          "tab": "Count|1 & 2 & 3 & 4 &|1 & 2 & 3 & 4 &|\nE♭   |- 0 - 3 0 - 5 -|0 - - 3 - 5 - 0|"
-        },
-        {
-          "type": "text",
-          "title": "Give the second guitar an answer",
-          "summary": "Build an interlocking two-guitar texture.",
-          "body": [
-            "On the two highest strings, try high E-flat fret 3 with B-flat fret 5, then high E-flat fret 5 with B-flat fret 7. These dyads sound G-flat/E-flat and A-flat/F. Let the second guitar play one pair only during a gap in the low riff.",
-            "Try moving the dyad to a different gap rather than changing its pitches. Record the two guitar parts separately and compare how much space the vocalist and bass have."
+            "Use the open low E-flat as a pedal point. On the third string, move between frets one, two and three while letting the open second string act as a common tone. The result shifts from a major-third color through a fourth to a tritone against the bass.",
+            "The exercise below is original. Each vertical group is a quarter-note attack; let the upper dyads ring or cut them short to taste. The low note is played by rhythm guitar or bass. Start at 70 BPM and repeat the four attacks twice to make a two-bar fragment.",
+            "Eb|----------------|\nBb|--0---0---0---0-|\nGb|--1---2---3---1-|\nDb|----------------|\nAb|----------------|\nEb|--0---0---0---0-|"
           ]
         },
         {
           "type": "text",
-          "title": "Arrange a quiet verse and a heavy hook",
-          "summary": "Create contrast using the same composition.",
+          "title": "Give the two guitars different jobs",
+          "summary": "Arrange around the bass and vocal space.",
           "body": [
-            "Play the low riff quietly and with shorter notes for four bars. Then play it with a fuller bridge-pickup sound and a wider dynamic range for four bars. The arrangement should get bigger without speeding up.",
-            "Save one 20-second recording in Studio. Name the demo after its rhythmic idea and jot down where the drummer might place an accent. This is a sketch for rehearsal, not an obligation to finish a song."
+            "Let rhythm guitar hold or pulse the low E-flat while the lead guitar plays only the two upper strings. Use a clean or lightly driven sound first so the dissonance is audible rather than blurred.",
+            "For a heavier section, add distortion to the rhythm part but keep the upper dyads clean or moderately driven. Try playing the upper part only on beats two and four while the bass plays steady eighth notes."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Write a contrasting resolution",
+          "summary": "Turn the fragment into a usable band section.",
+          "body": [
+            "Extend the motif to four bars by replacing the last bar with a different rhythm or by resolving the third-string note down one fret. Keep the common tone at first, then try moving it on the last attack only.",
+            "Record two versions with the same tempo: one with a firm resolution and one that ends on tension. Decide which would make a better verse or chorus transition. The goal is a recognizable phrase, not a finished song."
           ]
         }
       ],
@@ -224,54 +225,54 @@
     },
     {
       "category": "Monthly song",
-      "title": "Never Fade — chorus and remaining rhythm",
+      "title": "Never Fade — lead fills and first solo phrase",
       "artist": "Alice in Chains",
       "objectives": [
-        "Review the previous intro and verse briefly",
-        "Learn the chorus rhythm and recurring transitions",
-        "Join verse to chorus and back without stopping",
-        "Leave detailed lead fills and solo for the next milestone"
+        "Review the intro, verse and chorus transitions briefly",
+        "Locate the first featured solo and select its opening phrase",
+        "Learn the phrase in two small chunks with accurate articulation",
+        "Join the phrase to the preceding rhythm section at a comfortable tempo"
       ],
       "resources": [
         {
           "type": "text",
-          "title": "December milestone: chorus first",
-          "summary": "Continue the same monthly song rather than replacing it.",
+          "title": "Map the transition into the lead",
+          "summary": "Continue the December project without replacing it.",
           "body": [
-            "The previous plan assigned intro and verse first. Spend two minutes recalling those parts; if one is missing, simplify it rather than restarting the whole project. This week the new material is the chorus and the rhythm passages that link it back to the verse.",
-            "E-flat standard is reported for this track by a secondary tuning source, but the studio tuning is not independently confirmed here. Keep your current tuning, compare a sustained note with the recording and check the selected tab track before learning the chorus."
+            "Review the intro and verse, then play the verse-to-chorus transition from the previous two weeks. If that transition is not secure, keep the lead assignment short rather than trying to finish both sections.",
+            "Use the Jerry Cantrell lead-guitar track in the linked Songsterr transcription to find the first featured solo. Listen for where the lead enters relative to the drums and rhythm guitar. E-flat standard is reported by secondary sources; compare the chart and recording before changing tuning."
           ]
         },
         {
           "type": "text",
-          "title": "Practice the transition",
-          "summary": "Work on the seam instead of isolated sections.",
+          "title": "Learn one phrase in two chunks",
+          "summary": "Make lead work small and achievable.",
           "body": [
-            "Use a recording and the linked community tab to identify the last bar of the verse and first bar of the chorus. If the available track is mostly Jerry's lead part, verify the rhythm by ear and avoid treating missing parts as rests.",
-            "Loop the two-bar transition slowly. Keep your foot tapping while you change gain or chord position. When it is clean three times, extend the loop by a bar on each side."
+            "Choose the first complete phrase of the featured solo, not the whole passage. Divide it at a natural breath or sustained note. Play each chunk slowly, paying attention to slides, bends and muted strings indicated in the chart.",
+            "Join the chunks by repeating only the final note of the first and first note of the second. If the phrase has a bend, use a fretted target note to check pitch first. Keep gain moderate until the timing is stable."
           ]
         },
         {
           "type": "text",
-          "title": "A rehearsal-ready rhythm skeleton",
-          "summary": "Prioritize continuity and division of parts.",
+          "title": "Connect rhythm to lead",
+          "summary": "Rehearse the handoff instead of chasing speed.",
           "body": [
-            "Mark the rhythm figures that must continue while the lead guitar plays fills. In a four-piece band, let the other guitar carry the basic rhythmic foundation while you cover any unmistakable hook or melody.",
-            "By the end of the week, record intro, verse and chorus in sequence at a comfortable tempo. A simplified uninterrupted take is enough. Next milestone: solo and fills, followed by a full performance; carry the project into early January if needed rather than rushing."
+            "Play the final measure before the solo, enter the first phrase, then stop and restart. Repeat at a tempo that allows clean note changes and accurate entries. If you cannot yet play the rhythm part, count the entrance over the recording instead.",
+            "For the final session, record the transition once. The next milestone is to fill out the remaining lead section and assemble a continuous performance; do not assume the December project is complete simply because the month ends."
           ]
         },
         {
           "type": "link",
-          "title": "Songsterr — Never Fade, Jerry Cantrell lead guitar",
-          "summary": "Community transcription; track may not include the full rhythm arrangement.",
-          "href": "https://www.songsterr.com/a/wsa/alice-in-chains-never-fade-tab-s516761"
+          "title": "Strumfy — Never Fade chord overview",
+          "summary": "Secondary half-step-down arrangement for checking section order; verify against the recording.",
+          "href": "https://strumfy.com/en/song/alice-in-chains/never-fade-24011"
         }
       ],
       "tabLinks": [
         {
           "title": "Open Never Fade TAB · Songsterr",
           "href": "https://www.songsterr.com/a/wsa/alice-in-chains-never-fade-tab-s516761",
-          "note": "Jerry Cantrell lead track; use recording to verify rhythm passages and tuning."
+          "note": "Jerry Cantrell lead guitar; locate first featured solo and check tuning by ear."
         }
       ]
     }
