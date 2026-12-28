@@ -50,7 +50,7 @@ function hasFull(p){
 }
 const hasLead=p=>hasFull(p)&&hasFull({fullSongs:p.leadSongs});
 const hasStudio=p=>hasLead(p)&&hasFull({fullSongs:p.focusSongs})&&Array.isArray(p.practice)&&p.practice.length===8&&p.practice.every(m=>Number.isFinite(m?.duration)&&['peaks','beats','phrases','chords','notes'].every(k=>Array.isArray(m[k])));
-function packStore(value){
+function packStore(value,key='songs'){
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open('PracticeRoom-MyMaterial',1);
     request.onupgradeneeded=()=>request.result.createObjectStore('packs');
@@ -60,7 +60,7 @@ function packStore(value){
       try{
         const tx=db.transaction('packs',value?'readwrite':'readonly');
         const store=tx.objectStore('packs');
-        const op=value?store.put(value,'songs'):store.get('songs');
+        const op=value?store.put(value,key):store.get(key);
         tx.oncomplete=()=>{db.close();resolve(op.result)};
         tx.onabort=()=>{db.close();reject(tx.error)};
       }catch(e){db.close();reject(e)}
@@ -112,6 +112,10 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 #fullNote,#fullStatus{font-size:15px;margin-top:13px;line-height:1.5}
 #fullStatus:empty{display:none}
 #fullConnect{margin-top:16px;color:var(--g);background:var(--lime)}
+#songGuides{display:flex;flex-wrap:wrap;gap:7px 16px;padding:12px 0 0}
+#songGuides a{font-size:15px;font-weight:600;color:#e6eea4;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+#fullDeck.chartOnly>:not(#songStudio),#fullDeck.chartOnly .songlab>:not(#tabBody){display:none!important}
+#fullPanel #tabBody{margin:0 0 14px}
 #fullPanel .muted{font-size:14px;color:#e5ebdf;margin-top:10px}
 @media(max-width:560px){#scope button{font-size:15px}#seek button{flex:1;padding:5px}#fullPanel{scroll-margin-top:190px}}
 </style><div class="room">
@@ -125,6 +129,7 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 </div></div><main>
 <article id="fullPanel" hidden>
 <div class="head"><div class="micro" id="fullMix" aria-live="polite">Full song · Lead reduced</div><h2 id="fullName"></h2></div>
+<div id="songGuides" hidden></div>
 <div id="fullDeck" hidden>
 <div class="options flex"><label><input type="checkbox" id="fullLead" disabled>Lead guitar</label><label><input type="checkbox" id="fullClick">Click</label><label><input type="checkbox" id="fullFocus" disabled>Lead focus</label><label>Speed <select id="fullSpeed" aria-label="Full song speed"><option value="0.5">50%</option><option value="0.6">60%</option><option value="0.65">65%</option><option value="0.7">70%</option><option value="0.75">75%</option><option value="0.8">80%</option><option value="0.85">85%</option><option value="0.9">90%</option><option value="1" selected>100%</option></select></label></div>
 <audio id="fullAudio" preload="metadata" playsinline controls aria-label="Full song backing track"></audio>
@@ -164,6 +169,84 @@ class MaterialPanel extends HTMLElement{
     const fullAudio=$('#fullAudio');
     const studio=mountSongStudio($('#songStudio'),fullAudio,()=>$('#fullClick').checked);
     let whole=false,loopHint=$('#instructions').textContent,previousLoop=null,songUrl='',loadId=0;
+    // Transfers run independently. An existing base mix works while the guide
+    // and optional focused MP3s arrive or if a private sync is unavailable.
+    let charts=null,focused=[],focusBefore=false,generated=null,generating=null,queue=Promise.resolve(),sessionOnly=false;
+    const validCharts=x=>Array.isArray(x)&&x.length===8&&x.every(m=>Number.isFinite(m?.duration)&&['peaks','beats','phrases','chords','notes'].every(k=>Array.isArray(m[k])));
+    const pairOK=x=>Array.isArray(x)&&x.length===2&&x.every(b=>b instanceof Blob&&b.type==='audio/mpeg'&&b.size>500000&&b.size<7000000);
+    const maps=()=>charts||pack?.practice;
+    const pairAt=j=>pairOK(focused[j])?focused[j]:pairOK(pack?.focusSongs?.[j])?pack.focusSongs[j]:null;
+    const missing=()=>Array.from({length:8},(_,j)=>j).filter(j=>!pairAt(j));
+    function resources(){
+      const box=$('#songGuides');box.replaceChildren();
+      const link=(name,url)=>{
+        const a=document.createElement('a');a.href=audioOrigin+url;a.target='_blank';a.rel='noopener noreferrer';
+        a.textContent=name;a.onclick=()=>{studio.stop();fullAudio.pause()};box.append(a);
+      };
+      const labels={0:['Original lead tab','Both solos'],5:['Original lead tab','Closing solo V3','Solo rewrites','Verse tapping','Tapping & solo'],6:['Original lead tab']};
+      (labels[ix]||[]).forEach((name,j)=>link(name,'/guides/'+(ix+1)+'-'+j+'.html'));
+      if(!pairAt(ix)||!maps()?.[ix]||!hasFull(pack))link('Open private player with tabs','/index.html?v=7#song-'+(ix+1)+'-full');
+      box.hidden=!box.childNodes.length;
+    }
+    // Local fallback for devices with the original and reduced takes cached.
+    // Difference the aligned tracks in mono, retaining a low-level band bed.
+    // The click comes from the difference between the clicked and dry originals.
+    async function renderLocal(j,base){
+      const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+      const rate=24000,decoder=new Offline(1,1,rate);
+      async function mono(blob){
+        const buf=await decoder.decodeAudioData(await blob.arrayBuffer());
+        const x=new Float32Array(buf.getChannelData(0));
+        if(buf.numberOfChannels>1){
+          const z=buf.getChannelData(1);
+          for(let n=0;n<x.length;n++)x[n]=.5*(x[n]+z[n]);
+        }
+        return x;
+      }
+      const orig=await mono(base.leadSongs[j][0]),minus=await mono(base.fullSongs[j][0]);
+      if(Math.abs(orig.length-minus.length)>500)throw Error('unmatched');
+      const n=Math.min(orig.length,minus.length),wave=new Float32Array(n);
+      let xx=0,yy=0;
+      for(let k=0;k<n;k++){
+        const y=orig[k]-.72*minus[k];wave[k]=y;xx+=orig[k]*orig[k];yy+=y*y;
+      }
+      const gain=Math.min(2.6,Math.sqrt(xx/Math.max(.001,yy)));
+      for(let k=0;k<n;k++){const z=wave[k]*gain;wave[k]=Math.abs(z)<.59?z:Math.sign(z)*(.59+.22*Math.tanh((Math.abs(z)-.59)/.22))}
+      function file(addClick){
+        const bytes=new ArrayBuffer(44+n*2),v=new DataView(bytes);
+        const label=(p,t)=>{for(let k=0;k<t.length;k++)v.setUint8(p+k,t.charCodeAt(k))};
+        label(0,'RIFF');v.setUint32(4,36+2*n,true);label(8,'WAVEfmt ');
+        v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);
+        v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);label(36,'data');v.setUint32(40,2*n,true);
+        for(let k=0;k<n;k++){
+          const y=wave[k]+(addClick&&k<addClick.length?addClick[k]-orig[k]:0);
+          v.setInt16(44+k*2,Math.round(32767*Math.max(-.99,Math.min(.99,y))),true);
+        }
+        return new Blob([bytes],{type:'audio/wav'});
+      }
+      const dry=file(null),click=file(await mono(base.leadSongs[j][1]));
+      return [dry,click];
+    }
+    function localFocus(){
+      if(generating?.slot===ix)return;
+      const task=generating={slot:ix};const j=ix;
+      $('#fullStatus').textContent='Preparing lead focus from the two saved mixes…';
+      renderLocal(j,pack).then(pair=>{
+        if(disposed||generating!==task||ix!==j)return;
+        generating=null;generated={slot:j,pair};
+        if(whole&&$('#fullFocus').checked)loadFull(true);
+      }).catch(()=>{
+        if(disposed||generating!==task||ix!==j)return;
+        generating=null;$('#fullFocus').checked=false;$('#fullLead').checked=focusBefore;
+        showMix();$('#fullStatus').textContent='The saved tracks could not be combined. Use the private player above or reconnect to sync the focus mix.';
+        $('#fullConnect').hidden=!navigator.onLine;
+      });
+    }
+    function deck(){
+      const base=hasFull(pack);
+      $('#fullDeck').hidden=!base&&!maps()?.[ix];
+      $('#fullDeck').classList.toggle('chartOnly',!base);
+    }
     function releaseSong(){
       ++loadId;
       fullAudio.onloadedmetadata=null;
@@ -189,14 +272,14 @@ class MaterialPanel extends HTMLElement{
       const lead=$('#fullLead'),available=hasLead(pack);
       lead.disabled=!available;
       const focus=$('#fullFocus');
-      focus.disabled=!hasStudio(pack);if(focus.disabled)focus.checked=false;
+      focus.disabled=!available&&!pairAt(ix);if(focus.disabled)focus.checked=false;
       if(focus.checked)lead.checked=true;
       if(!available)lead.checked=false;
       $('#fullMix').textContent=lead.checked?'Full song · Original band':'Full song · Lead reduced';
       $('#leadNote').textContent=available?
         (lead.checked?'The original lead guitar is on. Switch it off to play the part yourself.':'Some lead guitar may remain in the reduced mix. Turn on Lead guitar to hear the original part.'):
         (!navigator.onLine?'Go online once to sync the original lead guitar.':syncing?'Syncing the original lead guitar…':'Connect private mixes to enable Lead guitar.');
-      $('#fullConnect').hidden=available||!navigator.onLine;
+      $('#fullConnect').hidden=available&&!!maps()?.[ix]&&!!pairAt(ix)||!navigator.onLine;
       if(focus.checked){
         $('#fullMix').textContent='Full song · Lead focus';
         $('#leadNote').textContent='The guitar is brought forward for listening. Some rhythm guitar may come through.';
@@ -204,18 +287,25 @@ class MaterialPanel extends HTMLElement{
       return lead.checked;
     }
     function loadFull(toggle=false){
+      if(!toggle){generating=null;generated=null;resources()}
+      const cachedFocus=pairAt(ix)||(generated?.slot===ix?generated.pair:null);
+      const prepare=$('#fullFocus').checked&&!cachedFocus&&hasLead(pack);
+      if(prepare&&toggle){localFocus();return}
       const pos=toggle&&!fullAudio.ended?fullAudio.currentTime:0;
       const resume=toggle&&!fullAudio.paused;
       releaseSong();
-      if(!toggle)studio.set(ix,pack?.practice?.[ix],cards[ix].name);
+      if(!toggle)studio.set(ix,maps()?.[ix],cards[ix].name);
       const id=loadId;
       $('#fullName').textContent=cards[ix].name;
-      $('#fullDeck').hidden=!hasFull(pack);
+      deck();
       if(!hasFull(pack)){fullMessage(!!frame);return}
       const lead=showMix(!!frame);
       $('#fullStatus').textContent='';
       $('#fullNote').textContent=pack.fullNotes?.[ix]||'The click follows the tempo of this take.';
-      const clip=($('#fullFocus').checked?pack.focusSongs:lead?pack.leadSongs:pack.fullSongs)[ix][$('#fullClick').checked?1:0];
+      const focusedNow=$('#fullFocus').checked&&!!cachedFocus;
+      const clip=(focusedNow?cachedFocus:lead?pack.leadSongs[ix]:pack.fullSongs[ix])[$('#fullClick').checked?1:0];
+      if(prepare)localFocus();
+      if(focusedNow&&!pairAt(ix))$('#leadNote').textContent='Lead focus from the saved mixes. The private focus track will replace this preview on your next play.';
       songUrl=URL.createObjectURL(clip);
       fullAudio.onloadedmetadata=()=>{
         if(id!==loadId)return;
@@ -255,9 +345,15 @@ class MaterialPanel extends HTMLElement{
     $('#fullConnect').onclick=()=>openAudio();
     $('#fullClick').onchange=()=>loadFull(true);
     $('#fullLead').onchange=()=>{$('#fullFocus').checked=false;loadFull(true)};
-    $('#fullFocus').onchange=()=>{if($('#fullFocus').checked)$('#fullLead').checked=true;loadFull(true)};
+    $('#fullFocus').onchange=()=>{
+      studio.hearRecording();
+      if($('#fullFocus').checked){
+        focusBefore=$('#fullLead').checked;$('#fullLead').checked=true;
+      }else{$('#fullLead').checked=focusBefore}
+      loadFull(true);
+    };
     $('#fullSpeed').onchange=speedFull;
-    fullAudio.onended=()=>{if(waiting)applyWaiting()};
+    fullAudio.onended=fullAudio.onpause=()=>{if(waiting)queueMicrotask(applyWaiting)};
     fullAudio.onplaying=()=>{$('#fullStatus').textContent=''};
     for(const b of all('#seek button'))b.onclick=()=>{
       const offset=Number(b.dataset.jump);
@@ -272,8 +368,10 @@ class MaterialPanel extends HTMLElement{
     $('#refreshAudio').onclick=()=>{navigator.storage?.persist?.().catch(()=>{});openAudio()};
     let localCopy=true;
     function storageLabel(){
-      $('#packState').textContent=hasStudio(pack)?(localCopy?'8 of 8 synced · Offline ready':'8 of 8 · This session'):hasFull(pack)?'8 songs · Syncing practice tools':'8 songs · Private audio';
-      $('#refreshAudio').hidden=hasStudio(pack)&&localCopy||!navigator.onLine;
+      const count=8-missing().length,complete=hasLead(pack)&&!!maps()&&count===8;
+      const ready=complete&&localCopy&&!sessionOnly;
+      $('#packState').textContent=complete?(ready?'8 of 8 synced · Offline ready':'8 of 8 · This session'):maps()?'Tabs ready · '+count+' of 8 focus mixes':hasFull(pack)?'8 songs · Local audio':'8 songs · Private audio';
+      $('#refreshAudio').hidden=ready||!navigator.onLine;
     }
 
     const report=msg=>$('#status').textContent=msg;
@@ -300,16 +398,17 @@ class MaterialPanel extends HTMLElement{
     }
     function releaseBridge(){
       clearFrame();
-      window.removeEventListener('message',receive);
+      window.removeEventListener('message',enqueue);
       window.removeEventListener('online',connect);
     }
     function fallback(){
       clearFrame();
-      if(!disposed&&(!alternate||!hasStudio(pack))){
+      if(!disposed&&(!alternate||!maps()||missing().length)){
         $('#refreshAudio').hidden=!navigator.onLine;
         if(hasFull(pack)){
-          $('#packState').textContent='8 songs · Local audio';
-          report(navigator.onLine?'Connect private mixes to sync lead focus, beat maps and tab.':'Offline · Reconnect to sync new practice tools.');
+          storageLabel();
+          report(!navigator.onLine?'Offline · Using saved recordings.':maps()?'Connect private mixes to finish syncing. You can use lead focus from saved recordings.':'Connect private mixes for tabs, or open the original guides from Full song.');
+          if(whole){showMix();resources()}
         }
       }
       if(whole&&!hasFull(pack)&&!disposed)fullMessage();
@@ -324,7 +423,7 @@ class MaterialPanel extends HTMLElement{
       frame.title='Private recording sync';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin');
       frame.referrerPolicy='no-referrer';
-      frame.src=audioOrigin+'/connect.html?v=6#connect';
+      frame.src=audioOrigin+'/connect.html?v=7#connect';
       frame.onerror=fallback;
       frame.style.display='none';
       root.append(frame);
@@ -333,7 +432,7 @@ class MaterialPanel extends HTMLElement{
     function openAudio(){
       stop();fullAudio.pause();
       if(!navigator.onLine){report('The click works offline. Recordings can sync when the connection returns.');return}
-      const href=audioOrigin+'/connect.html?v=6#connect-'+(ix+1)+(whole?'-full':'');
+      const href=audioOrigin+'/connect.html?v=7#connect-'+(ix+1)+(whole?'-full':'');
       audioWindow=window.open(href,'_blank');
       if(!audioWindow){
         $('#status').replaceChildren();
@@ -345,38 +444,52 @@ class MaterialPanel extends HTMLElement{
         (e.source!==frame?.contentWindow&&e.source!==audioWindow))return;
       const msg=e.data;
       if(!msg||typeof msg.version!=='string'||!/^mm-[a-z0-9.-]{1,42}$/i.test(msg.version))return;
-      const cached=alternate&&hasLead(pack)&&!hasStudio(pack)&&pack.syncVersion==='mm-2026-12-28.5'?pack.syncVersion:null;
-      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:6,cached},audioOrigin);
+      const cached=alternate&&hasLead(pack)?'base':null;
+      const need=missing().sort((a,b)=>(b===ix?1:0)-(a===ix?1:0));
+      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:7,cached,need},audioOrigin);
       if(msg.kind==='pr:ready'){
-        if(pack?.syncVersion===msg.version&&alternate&&hasStudio(pack)&&e.source===frame?.contentWindow){clearFrame();return}
+        if(cached&&charts&&!need.length&&e.source===frame?.contentWindow){clearFrame();storageLabel();return}
         clearTimeout(waitTimer);waitTimer=setTimeout(fallback,180000);
         if(whole&&!hasFull(pack))fullMessage(true);
-        else if(whole&&!hasLead(pack))showMix(true);
-        report('Syncing private audio…');
-        reply('pr:request');return;
+        report('Connecting private tabs and mixes…');reply('pr:request');return;
       }
+      if(msg.kind==='pr:unavailable'){fallback();return}
       if(msg.kind==='pr:progress'&&Number.isInteger(msg.count)&&msg.count>0&&msg.count<=8){
         clearTimeout(waitTimer);waitTimer=setTimeout(fallback,180000);
-        const label=msg.stage==='focus'?'lead focus':msg.stage==='original'?'original mixes':'backing tracks';
-        report('Syncing '+label+' · '+msg.count+' of 8');
+        report('Syncing '+(msg.stage==='original'?'original mixes':'backing tracks')+' · '+msg.count+' of 8');
         if(whole&&!hasFull(pack))$('#fullStatus').textContent=$('#status').textContent;
         return;
       }
-      if(msg.kind==='pr:unavailable'){fallback();return}
-      if(msg.kind==='pr:practice'&&cached&&!receiving){
-        const updated={...pack,focusSongs:msg.focusSongs,practice:msg.practice,syncVersion:msg.version};
-        if(!hasStudio(updated)){fallback();return}
-        // Keep the active audio, transport, speed and loop settings untouched.
-        receiving=true;
-        let saved=true;
-        try{await packStore(updated)}catch{saved=false}
-        receiving=false;
-        if(disposed)return;
-        pack=updated;
-        localCopy=saved;storageLabel();
-        if(whole){showMix();studio.details(pack.practice[ix])}
-        report(saved?'':'Private audio is available for this session. Free device storage to keep it offline.');
-        reply('pr:stored');clearFrame();return;
+      if(['pr:charts','pr:base','pr:pair','pr:complete'].includes(msg.kind)){
+        clearTimeout(waitTimer);waitTimer=setTimeout(fallback,180000);
+        if(msg.kind==='pr:charts'&&validCharts(msg.practice)){
+          const already=maps()?.[ix];charts=msg.practice;
+          if(whole){if(!already)studio.details(charts[ix]);deck();resources()}
+          storageLabel();report(hasLead(pack)?'Tabs ready. Syncing missing focus mixes…':'Tabs ready. Syncing private recordings…');
+          try{await packStore(charts,'tabs-7')}catch{sessionOnly=true}
+        }else if(msg.kind==='pr:base'&&isPack(msg.pack)&&hasLead(msg.pack)&&hasBackings(msg.pack)){
+          const m=msg.pack,base={cards:m.cards,format:m.format,recordings:m.recordings,playAlong:m.playAlong,playAlongNotes:m.playAlongNotes,fullSongs:m.fullSongs,leadSongs:m.leadSongs,fullNotes:m.fullNotes,syncVersion:msg.version};
+          if(hasFull(pack)&&whole){
+            pack=base;cards=base.cards;recordings=base.recordings;alternate=true;showMix();resources();storageLabel();
+          }else{waiting=base;applyWaiting()}
+          try{await packStore(base)}catch{sessionOnly=true;localCopy=false}
+        }else if(msg.kind==='pr:pair'&&Number.isInteger(msg.slot)&&msg.slot>=0&&msg.slot<8&&pairOK(msg.pair)){
+          focused[msg.slot]=msg.pair;
+          if(whole&&msg.slot===ix){
+            resources();showMix();
+            if(generating?.slot===ix&&$('#fullFocus').checked){generating=null;loadFull(true)}
+          }
+          storageLabel();report('Lead focus · '+(8-missing().length)+' of 8 ready');
+          try{await packStore(msg.pair,'focus-7-'+msg.slot)}catch{sessionOnly=true}
+        }else if(msg.kind==='pr:complete'){
+          storageLabel();
+          if(whole)resources();
+          if(!hasLead(pack)&&!waiting){fallback();return}
+          report(missing().length?'Some focus tracks are still syncing. Saved recordings can provide lead focus locally.':sessionOnly?'Some files are available only for this session.':'');
+          if(!missing().length&&charts)reply('pr:stored');
+          clearFrame();
+        }
+        return;
       }
       if(msg.kind!=='pr:library'||!isPack(msg.pack)||receiving)return;
       receiving=true;
@@ -406,7 +519,11 @@ class MaterialPanel extends HTMLElement{
       else if(whole&&hasFull(incoming))showMix();
       clearFrame();
     }
-    window.addEventListener('message',receive);
+    function enqueue(e){
+      if(e.origin!==audioOrigin||!e.source||(e.source!==frame?.contentWindow&&e.source!==audioWindow))return;
+      queue=queue.then(()=>receive(e)).catch(()=>{receiving=false;fallback()});
+    }
+    window.addEventListener('message',enqueue);
     window.addEventListener('online',connect);
     function today(){
       const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -612,13 +729,17 @@ $('#mode').onchange=()=>{stop();preference=reduced()?$('#mode').value:'';mixNote
       cache.clear();if(ctx)ctx.close().catch(()=>{});
     };
     this.sync();
-    packStore().then(p=>{
+    const stored=k=>packStore(null,k).catch(()=>null);
+    Promise.all([stored('songs'),stored('tabs-7'),...Array.from({length:8},(_,j)=>stored('focus-7-'+j))]).then(([p,t,...pairs])=>{
       if(disposed)return;
+      charts=validCharts(t)?t:null;focused=pairs;
       if(isPack(p)){waiting=p;applyWaiting()}
+      else if(whole&&charts){studio.details(charts[ix]);deck();resources()}
     }).catch(()=>{}).finally(()=>{if(!disposed)connect()});
   }
   disconnectedCallback(){this.dispose?.()}
 }
+// All practice audio stays in the private device pack. Times here refer to the original recording.
 // All practice audio stays in the private device pack. Times here refer to the original recording.
 function mountSongStudio(host,audio,clickOn){
   const $=s=>host.querySelector(s), all=s=>Array.from(host.querySelectorAll(s));
@@ -671,11 +792,11 @@ function mountSongStudio(host,audio,clickOn){
 <div class="row"><button id="prevPhrase" aria-label="Previous phrase">‹</button><select id="sections" class="grow" aria-label="Song section"></select><button id="nextPhrase" aria-label="Next phrase">›</button></div>
 <div class="row"><span>From here</span><button data-beats="4">1 bar</button><button data-beats="8">2 bars</button><button data-beats="16">4 bars</button><button data-beats="32">8 bars</button></div>
 <div class="row"><button id="prevSpan">← Shift loop</button><button id="nextSpan">Shift loop →</button><label><input type="checkbox" id="countIn">4 clicks in</label></div><p class="small">Quick loops use four beats per bar. The count-in plays once when you start with the loop Play button.</p></details>
-<details id="tabBody"><summary>Follow tab &amp; edit notes</summary>
+<details id="tabBody" open><summary id="tabLabel">Lead tab</summary>
 <div class="row"><select class="grow" id="monitor" aria-label="Hear tablature"><option value="rec">Recording</option><option value="both">Recording + tab</option><option value="tab">Tab only</option></select><select id="names" aria-label="Chord names"><option value="shape">Shapes</option><option value="concert">Concert</option></select><label><input type="checkbox" checked id="followTab">Follow</label></div>
 <div id="compareTools" class="row" hidden><span>Compare</span><button id="originalTab" aria-pressed="false">Original tab</button><button id="editedTab" aria-pressed="true">My edit</button><span class="small">Use Tab only or Recording + tab to hear the changes.</span></div>
 <div class="row"><button id="tabPrev">‹ Earlier</button><span class="tag" id="chordNow"></span><button id="tabNext" class="push">Later ›</button></div>
-<div id="tabPaper"></div><p class="small" id="notationHint"></p>
+<div id="tabCue" class="row"><button class="chosen" id="jumpNote"></button><span id="cueNote" class="small"></span></div><div id="tabPaper"></div><p class="small" id="notationHint"></p>
 <div class="row"><button id="newFret">+ At playhead</button><button id="undoFret">Undo</button><button id="tabSize">Enlarge</button><button id="allTabs">Overview</button></div>
 <div class="edit" id="tabEdit" hidden>
 <div class="row"><label>Time <input id="noteTime"></label><label>String <select id="stringNo"><option value="1">1 · E♭</option><option value="2">2 · B♭</option><option value="3">3 · G♭</option><option value="4">4 · D♭</option><option value="5">5 · A♭</option><option value="6">6 · E♭</option></select></label><label>Fret &amp; technique <input id="fretNo" maxlength="12" placeholder="7h9"></label></div>
@@ -685,6 +806,8 @@ function mountSongStudio(host,audio,clickOn){
 <p class="small">Print or export the active loop, or the entire song with Loop off. Tab playback sounds the starting fret of each note. Bends, slides and other techniques are written cues.</p>
 </details>
 </div>`;
+  const box=$('.songlab');
+  box.insertBefore($('#tabBody'),box.firstElementChild);
   let i=-1,data={},title='',a=0,b=0,d=0,active=false,marked=false,beats=[],picks=[],loops=[],page=0,pass=1,raf=0,timer=0,countdown=0,drag=null;
   let notes=[],revision=null,undo=[],editing=null,big=false,overview=false,ac,lastTime=-1,ctxSounds=[],ticks=[],dirty=false;
   const key=()=> 'pr-song-loops-1-'+i, tabKey=()=> 'pr-song-tab-1-'+i;
@@ -870,6 +993,9 @@ function mountSongStudio(host,audio,clickOn){
     }else playNow()
   }
   $('#abPlay').onclick=play;
+  function hearRecording(){
+    if($('#monitor').value==='tab'){$('#monitor').value='rec';silence(ctxSounds);audio.muted=false}
+  }
   $('#monitor').onchange=()=>{
     const v=$('#monitor').value;
     if(v!=='rec'&&!awaken()){$('#monitor').value='rec';return}
@@ -931,14 +1057,32 @@ function mountSongStudio(host,audio,clickOn){
   function drawTab(){
     if(!$('#tabBody').open||!d)return;
     const t=audio.currentTime||0,len=span(),idx=Math.floor(t/len),paper=$('#tabPaper');
-    if($('#followTab').checked)page=idx;
+    if($('#followTab').checked){
+      page=idx;
+      if(!overview&&notes.length){
+        const start=idx*len,n=notes.find(x=>x.t>=start)||notes[notes.length-1];
+        page=Math.floor(n.t/len);
+      }
+    }
+    const preview=!overview&&page!==idx&&notes.length>0;
+    $('#tabCue').hidden=!preview;
+    if(preview){
+      const target=notes.find(n=>n.t>=page*len);
+      if(target){
+        const label=(page>idx?'Next marked notes · ':'Last marked passage · ')+time(target.t);
+        if($('#jumpNote').textContent!==label){
+          $('#jumpNote').textContent=label;$('#jumpNote').onclick=()=>seek(target.t);
+          $('#cueNote').textContent='Tap to jump. Playback stays at your current position.';
+        }
+      }
+    }
     if(dirty||page!==lastPage&&!overview||lastSpan!==len){
       const rows=[];
       if(overview){for(let j=0;j*len<d;j++)rows.push(staff(j*len,(j+1)*len))}
       else rows.push(staff(page*len,(page+1)*len));
       paper.replaceChildren(...rows);lastPage=page;lastSpan=len;dirty=false;
     }
-    const ch=chord(t)||'—';if(ch!==lastChord)$('#chordNow').textContent=lastChord=ch;
+    const ch=chord(preview?page*len:t)||'—';if(ch!==lastChord)$('#chordNow').textContent=lastChord=ch;
     const row=paper.children[overview?idx:0];
     if(overview&&page!==lastPage&&$('#followTab').checked&&row){paper.scrollTop=row.offsetTop-paper.firstElementChild.offsetTop;lastPage=page}
     if(activeStaff!==row){activeStaff?.querySelector('.ph')?.setAttribute('hidden','');activeStaff?.querySelectorAll('.live').forEach(z=>z.classList.remove('live'));activeStaff=row}
@@ -962,6 +1106,7 @@ function mountSongStudio(host,audio,clickOn){
   function compare(restore){
     if(restore&&revision){notes=revision;revision=null}
     if(!restore&&!revision){revision=notes;notes=(data.notes||[]).slice()}
+    $('#tabPaper').hidden=!notes.length;
     $('#originalTab').setAttribute('aria-pressed',String(!!revision));
     $('#editedTab').setAttribute('aria-pressed',String(!revision));
     $('#tabEdit').hidden=true;
@@ -984,7 +1129,7 @@ function mountSongStudio(host,audio,clickOn){
     return {s,t,f,end:Math.min(d,t+clamp(editing?editing.end-editing.t:.24,.08,1.4)),own:true};
   }
   function revise(newNotes,snapshot=true){
-    $('#compareTools').hidden=false;
+    $('#compareTools').hidden=false;$('#tabPaper').hidden=false;
     if(snapshot){undo.push(notes);if(undo.length>25)undo.shift()}
     notes=newNotes.slice().sort((a,b)=>a.t-b.t||a.s-b.s);
     if(!save(tabKey(),notes))msg('Storage is unavailable. Edits are available for this session.');
@@ -1084,18 +1229,24 @@ function mountSongStudio(host,audio,clickOn){
   const events={play:onPlay,playing:watch,pause:stop,ended:onEnd,loadedmetadata:meta,seeked:onSeek,ratechange:watch};
   for(const [name,fn] of Object.entries(events))audio.addEventListener(name,fn);
   function details(newData={}){
+    if(newData.duration&&!d){d=newData.duration;b=d;changed(false)}
     data=newData;beats=data.beats||[];picks=data.phrases||[];
     $('#sections').replaceChildren(new Option('Choose a section…',''),...picks.map((p,j)=>new Option(time(p.a)+' · '+p.name,j)));
     for(const n of all('#sections,#prevPhrase,#nextPhrase'))n.disabled=!picks.length;
     for(const n of all('[data-beats],#beatSnap'))n.disabled=!beats.length;
     $('#notationHint').textContent=!data.notes?'No synced tab yet. Add notes at the playhead.':(data.estimated?'Amber frets are estimated pitch suggestions. They can include rhythm guitar or the end of a bend.':'Frets follow the earlier practice guide. Overlapping guitars make some positions uncertain.')+' Chords are approximate. E♭ standard, high string first. Tap a fret to seek or edit. Blue marks your edits.';
-    const saved=read(tabKey());notes=Array.isArray(saved)?saved.slice():(data.notes||[]).slice();
+    const saved=read(tabKey()),guide=data.notes||[],hasSaved=Array.isArray(saved);
+    const thin=hasSaved&&guide.length>0&&saved.length<guide.length*.45;
+    notes=hasSaved?saved.slice():guide.slice();
+    $('#tabLabel').textContent=guide.length?(data.estimated?'Lead tab · estimated positions':'Lead tab · original guide'):'Lead tab';
+    $('#tabPaper').hidden=!guide.length&&!notes.length;
+    if(!guide.length)$('#notationHint').textContent=notes.length?'Your saved notes are available. Reconnect for the original guide.':'Waiting for private tabs. Open the private player above if the connection needs sign-in.';
     undo=[];revision=null;$('#tabEdit').hidden=true;
-    $('#compareTools').hidden=!Array.isArray(saved);compare(true);
+    $('#compareTools').hidden=!hasSaved;compare(!thin);
     dirty=true;paint()
   }
   function set(index,model,name){
-    close();i=index;title=name;d=model?.duration||0;a=0;b=d;marked=false;active=false;
+    close();$('#tabBody').open=true;i=index;title=name;d=model?.duration||0;a=0;b=d;marked=false;active=false;
     loops=(read(key())||[]);if(!Array.isArray(loops))loops=[];renderList();
     $('#nameRow').hidden=true;$('#followTab').checked=true;$('#beatSnap').checked=false;
     $('#monitor').value='rec';$('#tabEdit').hidden=true;page=0;lastPage=-1;lastDisplay='';lastChord='';$('#chordNow').textContent='';
@@ -1108,7 +1259,7 @@ function mountSongStudio(host,audio,clickOn){
     close();observer.disconnect();for(const [k,v] of Object.entries(events))audio.removeEventListener(k,v);
     if(ac)ac.close().catch(()=>{});
   }
-  return {set,details,close,dispose,seek,stop,restart:()=>{pass=1;changed(false);seek(active?a:0)}};
+  return {set,details,close,dispose,seek,stop,hearRecording,restart:()=>{pass=1;changed(false);seek(active?a:0)}};
 }
 
 customElements.define('pr-material',MaterialPanel);
