@@ -119,7 +119,7 @@ function openFolios(host,config){
  const $=s=>dialog.querySelector(s),menu=$('select'),page=$('.prPage'),go=$('.prJump'),loop=$('.prMain'),msg=$('.prMessage');
  host.append(dialog);
  let slot=0,active=null,view=null,serial=0,state={},launchAt=0,timer;
- const localKey=()=> 'pr-instrument-guide-v1-'+active.id;
+ const localKey=()=> (/^[1-8]-0$/.test(active.id)?'pr-instrument-guide-v11-':'pr-instrument-guide-v1-')+active.id;
  const say=t=>{msg.textContent=t;msg.hidden=!t};
  const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
  function unload(){
@@ -527,7 +527,7 @@ class MaterialPanel extends HTMLElement{
     // Transfers run independently. An existing base mix works while the guide
     // and optional focused MP3s arrive or if a private sync is unavailable.
     let charts=null,focused=[],focusBefore=false,generated=null,generating=null,queue=Promise.resolve(),sessionOnly=false;
-    const validCharts=x=>Array.isArray(x)&&x.length===8&&x.every(m=>m.sync===10&&Number.isFinite(m?.duration)&&['peaks','beats','phrases','chords','notes'].every(k=>Array.isArray(m[k])));
+    const validCharts=x=>Array.isArray(x)&&x.length===8&&x.every(m=>m.sync===11&&Number.isFinite(m?.duration)&&['peaks','beats','phrases','chords','notes'].every(k=>Array.isArray(m[k])));
     const pairOK=x=>Array.isArray(x)&&x.length===2&&x.every(b=>b instanceof Blob&&b.type==='audio/mpeg'&&b.size>500000&&b.size<7000000);
     const maps=()=>charts;
     const needsClick=()=>!!(hasLead(pack)&&pack.clickEdition!==10);
@@ -537,7 +537,7 @@ class MaterialPanel extends HTMLElement{
     // Keep single-purpose HTML readers in the same private, offline pack as
     // the backing tracks. They never go into prState or the weekly feed.
     const sheets=new Map();
-    const folioKey=id=>(['2-0','4-0'].includes(id)?'parts-v2-':'parts-v1-')+id;
+    const folioKey=id=>(/^[1-8]-0$|^1-1$|^6-(1|5)$/.test(id)?'parts-v11-':'parts-v1-')+id;
     const validDoc=b=>b instanceof Blob&&b.size>12000&&b.size<17000000&&b.type==='text/html';
     const outstanding=()=>folios.filter(t=>!sheets.has(t.id)).map(t=>t.id);
     let browsing=false,readingCache=true,working=false;
@@ -905,7 +905,7 @@ class MaterialPanel extends HTMLElement{
       frame.title='Private recording sync';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin');
       frame.referrerPolicy='no-referrer';
-      frame.src=audioOrigin+'/connect.html?v=10#connect';
+      frame.src=audioOrigin+'/connect.html?v=11#connect';
       frame.onerror=fallback;
       frame.style.display='none';
       root.append(frame);
@@ -915,7 +915,7 @@ class MaterialPanel extends HTMLElement{
       stop();fullAudio.pause();
       if(!navigator.onLine){report('The click works offline. Recordings can sync when the connection returns.');return}
       working=true;partStatus();
-      const href=audioOrigin+'/connect.html?v=10#connect-'+(ix+1)+(whole?'-full':'');
+      const href=audioOrigin+'/connect.html?v=11#connect-'+(ix+1)+(whole?'-full':'');
       audioWindow=window.open(href,'_blank');
       if(!audioWindow){
         working=false;partStatus();
@@ -966,7 +966,7 @@ class MaterialPanel extends HTMLElement{
           const already=maps()?.[ix];charts=msg.practice;
           if(whole){if(!already)studio.details(charts[ix]);deck();resources()}
           storageLabel();report(hasLead(pack)?'Tabs ready. Syncing missing focus mixes…':'Tabs ready. Syncing private recordings…');
-          try{await packStore(charts,'tabs-10')}catch{sessionOnly=true}
+          try{await packStore(charts,'tabs-11')}catch{sessionOnly=true}
         }else if(msg.kind==='pr:base'&&isPack(msg.pack)&&hasLead(msg.pack)&&hasBackings(msg.pack)){
           const m=msg.pack,base={cards:m.cards,format:m.format,recordings:m.recordings,playAlong:m.playAlong,playAlongNotes:m.playAlongNotes,fullSongs:m.fullSongs,leadSongs:m.leadSongs,fullNotes:m.fullNotes,clickEdition:msg.edition,syncVersion:msg.version};
           if(hasFull(pack)&&whole&&!browsing){
@@ -1243,7 +1243,7 @@ $('#mode').onchange=()=>{stop();preference=reduced()?$('#mode').value:'';mixNote
       const file=await restoreSheet(await stored(folioKey(t.id)));
       if(!disposed&&validDoc(file)){acceptSheet(t.id,file)}
     })).then(()=>{if(!disposed){readingCache=false;partStatus()}});
-    Promise.all([stored('songs'),stored('tabs-10'),...Array.from({length:8},(_,j)=>stored((j===2?'focus-10-':'focus-7-')+j))]).then(([p,t,...pairs])=>{
+    Promise.all([stored('songs'),stored('tabs-11'),...Array.from({length:8},(_,j)=>stored((j===2?'focus-10-':'focus-7-')+j))]).then(([p,t,...pairs])=>{
       if(disposed)return;
       charts=validCharts(t)?t:null;focused=pairs;
       if(isPack(p)){waiting=p;applyWaiting()}
@@ -1333,6 +1333,12 @@ function mountSongStudio(host,audio,clickOn){
 .songlab #scoreTime{font:600 13px ui-monospace,monospace;color:#ecf3e9;margin-left:auto}
 .songlab #phraseNote{padding:9px 1px 3px;color:#f8f5e9;font-size:14.5px;line-height:1.48}
 .songlab #phraseNote:empty{display:none}
+.songlab #earReview{border:0;margin:4px 0 6px}
+.songlab #earReview>summary{color:#ffdc9e;cursor:pointer;font-size:14px;min-height:34px;padding:6px 0}
+.songlab #earReview[open]{padding:0 11px 9px;border-left:3px solid #e8b55d;background:#0002;border-radius:4px}
+.songlab #earReview p{color:#f8f5e9;line-height:1.45;font-size:14px;margin:6px 0}
+.songlab #earReview p.small{color:#dde5d6;font-size:13px}
+.songlab #earNote{flex:1 1 14em;width:100%;min-width:0;max-width:100%}
 .songlab #tabTools,.songlab #annotation{border-top:0;margin:6px 0}
 .songlab #tabTools>summary,.songlab #annotation>summary{font-size:14px;color:#e3e9c5;padding:4px 0;min-height:31px}
 .songlab #tabCue{margin:4px 0;font-size:13px}.songlab #tabCue button{font-size:13px;min-height:32px}
@@ -1367,6 +1373,15 @@ function mountSongStudio(host,audio,clickOn){
 <div id="tabCue" class="row"><button id="jumpNote"></button><span id="cueNote" class="small"></span></div>
 <div id="tapKey" hidden><b>L · hammer the pair</b><b>T · tap</b><span>/ · slide &nbsp; 0 · lift to open</span></div><div id="tabPaper" aria-label="Synchronized guitar tablature"></div>
 <div id="phraseNote"></div>
+<details id="earReview" hidden>
+ <summary id="earTitle">Check by ear</summary>
+ <div class="scoreMode">
+  <select id="earNote" aria-label="Uncertain notes in this song"></select>
+  <button id="earNear">Nearest</button><button id="earPlay" class="chosen">Loop note</button>
+ </div>
+ <p id="earHelp"></p>
+ <p class="small">Amber marks a possible pitch, fingering, or attack. Loop note plays a short passage around it using your current mix. Stop loop returns to full playback.</p>
+</details>
 <details id="annotation"><summary>Phrase notes</summary><p id="whyPart"></p><p id="playPart"></p></details>
 <div class="scoreMode"><button id="tabSize">Enlarge</button><button id="allTabs">Overview</button><select id="names" aria-label="Chord names"><option value="shape">Shapes</option><option value="concert">Concert</option></select><button id="editMode" aria-pressed="false">Edit frets</button></div>
 <p class="small" id="notationHint"></p>
@@ -1385,7 +1400,7 @@ function mountSongStudio(host,audio,clickOn){
   box.insertBefore($('#tabBody'),box.firstElementChild);
   let i=-1,data={},title='',a=0,b=0,d=0,active=false,marked=false,beats=[],picks=[],loops=[],page=0,pass=1,raf=0,timer=0,countdown=0,drag=null;
   let notes=[],revision=null,undo=[],editing=null,big=false,overview=false,ac,lastTime=-1,ctxSounds=[],ticks=[],dirty=false;
-  const key=()=> 'pr-song-loops-1-'+i, tabKey=()=> 'pr-song-tab-'+(data.edition?'10-':data.rebuilt?'9-':'1-')+i+(variant<0?'':'-v'+variant);
+  const key=()=> 'pr-song-loops-1-'+i, tabKey=()=> 'pr-song-tab-'+(data.sync===11?'11-':data.edition?'10-':data.rebuilt?'9-':'1-')+i+(variant<0?'':('-v'+data.editId));
   const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
   function save(k,x){try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}}
   const msg=x=>$('#message').textContent=x, clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -1807,6 +1822,37 @@ function mountSongStudio(host,audio,clickOn){
     for(const u of [...lit.dots,...lit.chords])u.classList.remove('live');
     lit=null;
   }
+  let earNotes=[],earSource=null,earSignature='';
+  const earMenu=$('#earNote'),earPanel=$('#earReview');
+  function explainEar(){
+    const n=earNotes[earMenu.selectedIndex];if(!n)return;
+    const ph=data.phrases?.find(p=>p.a<=n.t&&p.b>n.t);
+    $('#earHelp').textContent=[ph?.name,n.comment||ph?.detail].filter(Boolean).join(' · ')
+  }
+  function closestEar(){
+    if(!earNotes.length)return;
+    const dist=n=>Math.abs(n.t-(audio.currentTime||0));
+    earMenu.selectedIndex=earNotes.reduce((best,n,j)=>dist(n)<dist(earNotes[best])?j:best,0);
+    explainEar()
+  }
+  function reviewNotes(){
+    const next=notes.filter(n=>n.uncertain).sort((l,r)=>l.t-r.t||l.s-r.s);
+    const sig=next.map(n=>[n.t,n.s,n.f,n.comment].join('/')).join('|');
+    if(earSource===notes&&sig===earSignature)return;
+    earSource=notes;earSignature=sig;earNotes=next;earPanel.hidden=!next.length;
+    $('#earTitle').textContent='Check by ear · '+next.length+' marked '+(next.length===1?'note':'notes');
+    const strings=['','high E♭','B♭','G♭','D♭','A♭','low E♭'];
+    earMenu.replaceChildren(...next.map((n,j)=>new Option(time(n.t)+' · '+strings[n.s]+' · '+n.f,String(j))));
+    closestEar()
+  }
+  earMenu.onchange=explainEar;
+  earPanel.ontoggle=()=>{if(earPanel.open)closestEar()};
+  $('#earNear').onclick=closestEar;
+  $('#earPlay').onclick=()=>{
+    const n=earNotes[earMenu.selectedIndex];if(!n||!d||!audio.src)return;
+    range(Math.max(0,n.t-.85),Math.min(d,Math.max(n.t+1.15,Math.min(n.end||n.t,n.t+2.3)+.34)));
+    followNow();if(audio.paused)play()
+  };
   function sectionInfo(t){
     const p=(data.phrases||[]).find(p=>p.a<=t&&p.b>t);
     if(p===activePhrase)return;
@@ -1820,6 +1866,8 @@ function mountSongStudio(host,audio,clickOn){
     if(!$('#tabBody').open||!d)return;
     const waiting=!audio.src;if($('#linePlay').disabled!==waiting){$('#linePlay').disabled=$('#lineLoop').disabled=waiting;$('#linePlay').title=waiting?'Waiting for the recording':''}
     const t=clamp(audio.currentTime||0,0,d),paper=$('#tabPaper'),follow=$('#followTab').checked;
+    if($('#earPlay').disabled!==waiting)$('#earPlay').disabled=waiting;
+    if(dirty)reviewNotes();
     const redraw=dirty;
     if(dirty){
       staffLines=layout();pageNodes=[];unlight();lastPage=-1;activePhrase=null;shown=-1;dirty=false;lastPaint=-1;
@@ -2046,7 +2094,9 @@ function mountSongStudio(host,audio,clickOn){
   }
   function savedParts(model){
     const list=[...(model.variants||[])];
-    const id=(i+1)+'-0',doc=read('pr-instrument-guide-v1-'+id);
+    const id=(i+1)+'-0';
+    for(const gen of ['11','1']){
+    const doc=read('pr-instrument-guide-v'+gen+'-'+id);
     if(model.sourceId===id&&Array.isArray(doc?.sections)){
       const revised=[];
       for(const s of doc.sections){
@@ -2061,9 +2111,18 @@ function mountSongStudio(host,audio,clickOn){
         }
       }
       revised.sort(byTime);
-      if(revised.length&&(revised.length!==model.notes.length||revised.some(n=>n.own)))list.push({label:'Edits from the guide',id:'local',allNotes:revised,summary:'Saved in the guide editor on this device.'})
+      if(revised.length&&(revised.length!==model.notes.length||revised.some(n=>n.own)))list.push({label:gen==='11'?'Edits from the guide':'Previous guide edits',id:gen==='11'?'local':'earlier-guide',allNotes:revised,summary:'Saved in the guide editor on this device.'})
     }
-    if(model.rebuilt||model.edition){
+    }
+    if(model.sync===11&&(model.rebuilt||model.edition)){
+      const previous=read('pr-song-tab-'+(model.edition?'10-':'9-')+i);
+      if(Array.isArray(previous)&&previous.length)list.push({label:'Previous saved version',id:'prev',allNotes:previous,summary:'Your saved full-song tab from before this review.'});
+      for(const [index,v] of (model.variants||[]).entries()){
+        const prior=read('pr-song-tab-10-'+i+'-v'+index);
+        if(Array.isArray(prior)&&prior.length)list.push({label:'Saved · '+v.label,id:'prior-'+index,allNotes:prior,summary:'Your earlier edited arrangement.'});
+      }
+    }
+    if(model.rebuilt||model.edition||model.sync===11){
       const old=read('pr-song-tab-1-'+i);
       if(Array.isArray(old)&&old.length)list.push({label:'Earlier saved tab',id:'old',allNotes:old,summary:'Your earlier tab and edits, kept separately from the new transcription.'})
     }
@@ -2076,7 +2135,7 @@ function mountSongStudio(host,audio,clickOn){
     $('#guideVersion').replaceChildren(new Option(baseScore.edition||'Original guide','-1'),...options.map((v,j)=>new Option(v.label,j)));
     $('#variants').hidden=!options.length;
     $('#guideVersion').value=String(variant);
-    const v=options[variant];data=overlay(baseScore,v);makeSpots();
+    const v=options[variant];data=overlay(baseScore,v);data.editId=v?.id||variant;makeSpots();
     $('#goVersion').hidden=!v?.intervals;
     $('#versionNote').hidden=!v;
     $('#versionNote').textContent=v?(v.summary||'')+(v.intervals&&!v.reference?' The band track stays on the original take. Turn off Lead guitar to play this version.':''):'';
