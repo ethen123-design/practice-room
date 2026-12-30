@@ -67,6 +67,306 @@ function packStore(value,key='songs'){
     };
   });
 }
+// The public shell contains the guide index only. Content comes from the
+// signed-in recording library or a local copy on the same device.
+const folios=[
+ ['1-1',[1],'Both solos','Chords, full tabs and phrase loops'],
+ ['1-0',[1],'Full lead guitar','All sections · editable tab'],
+ ['6-0',[6],'Original lead & solos','Chords, full tabs and phrase loops'],
+ ['6-3',[6],'Verse tapping','Demonstration and band recording'],
+ ['6-4',[6],'Tapping into the solo','Examples and alternate takes'],
+ ['6-2',[6],'Solo workshop','Four rewrites with the band'],
+ ['6-5',[6],'Solo · 1 + 3','Full take with both examples'],
+ ['6-1',[6],'Solo · Version 3','Two taps, then the original ending'],
+ ['7-0',[7],'Full lead guitar','Both takes · editable tab'],
+ ['ab',[1,5,6],'Lead guitar A/B','Compare the original and edited takes'],
+ ['ear',[1,2,4,5,6,7],'Listening guide','Compare parts and hear the details']
+].map(([id,slots,title,hint])=>({id,slots,title,hint}));
+const itemsFor=slot=>folios.filter(item=>item.slots.includes(slot));
+const folioCss=`
+.prView{position:fixed;top:0;left:0;bottom:0;right:0;margin:auto;width:min(1260px,100%);max-width:100%;height:100%;height:100dvh;max-height:100%;border:none;padding:0;background:#f6f3ea;color:#fffef4;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain;font:16px/1.35 system-ui,sans-serif}
+.prView[open]{display:flex;flex-direction:column}
+.prView::backdrop{background:#112c27c9}
+.prView .prStrip{display:flex;align-items:center;gap:8px 12px;background:#123c32;color:#fffef7;padding:max(10px,env(safe-area-inset-top)) 14px 10px;flex-wrap:wrap}
+.prView button,.prView select,.prLinks button{font:600 14px/1.3 system-ui,sans-serif;border:1px solid #ffffff64;background:#214e43;color:#fffef5;border-radius:7px;min-height:40px;cursor:pointer;padding:8px 12px;margin:0}
+.prView .prMain{background:#e8edac;color:#17352b;border-color:#e8edac}
+.prView button:hover,.prLinks button:hover{border-color:#ecf1bb}
+.prView select{flex:1;max-width:330px;min-width:138px;background:#143b31}
+.prView .prSong{font:600 17px/1.25 Georgia,serif;margin-right:auto}
+.prView .prMessage{background:#e9edc2;color:#203a30;padding:8px 15px;font-size:14px}
+.prView [hidden]{display:none!important}
+.prView .prPage{flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}
+.prView iframe{display:block;border:0;width:100%;height:100%;min-width:0;flex:1;background:#fffcf4}
+.prLinks{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.prLinks:empty{display:none}
+.prLinks button{background:#ffffff0a;color:#ecf2bf;min-height:39px}
+@media(max-width:780px){
+ .prView .prStrip{gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+ .prView select{order:3;max-width:100%;flex:1 1 40%;width:100%;min-width:100px}
+ .prView .prSong{flex:1 1 56%}.prView button,.prView select{padding:7px 9px;font-size:14px;min-height:37px}
+ .prView .prReturn{order:4}.prView .prClose{order:2}
+}
+@media(max-width:490px){.prView .prSong{flex-basis:50%}.prView select{flex-basis:100%}.prView .prReturn{flex:1}}
+`;
+function openFolios(host,config){
+ const dialog=document.createElement('dialog');
+ dialog.className='prView';dialog.setAttribute('aria-label','Solos and lead parts');
+ dialog.innerHTML='<div class="prStrip"><strong class="prSong"></strong><select aria-label="Choose a guide"></select><button class="prReturn prJump" hidden>Go to song</button><button class="prReturn prMain" hidden>Loop in song</button><button class="prClose">Close guide</button></div><div class="prMessage" role="status"></div><div class="prPage"></div>';
+ const $=s=>dialog.querySelector(s),menu=$('select'),page=$('.prPage'),go=$('.prJump'),loop=$('.prMain'),msg=$('.prMessage');
+ host.append(dialog);
+ let slot=0,active=null,view=null,serial=0,state={},launchAt=0,timer;
+ const localKey=()=> 'pr-instrument-guide-v1-'+active.id;
+ const say=t=>{msg.textContent=t;msg.hidden=!t};
+ const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
+ function unload(){
+  clearTimeout(timer);serial++;
+  if(view){view.contentWindow?.postMessage({kind:'pr:guide-stop'},'*');view.remove();view=null}
+  page.replaceChildren();go.hidden=loop.hidden=true;state={}
+ }
+ function close(){unload();if(dialog.open)dialog.close();active=null}
+ function ready(){
+  if(!dialog.open||!active)return;
+  const songName=config.name(slot);
+  if($('.prSong').textContent!==songName)$('.prSong').textContent=songName;
+  const ok=!!config.canJump(slot);
+  go.hidden=!ok||!Number.isFinite(state.time);
+  loop.hidden=!ok||!Number.isFinite(state.a)||!Number.isFinite(state.b)||state.a<0||state.b-state.a<.25;
+  if(!go.hidden)go.textContent='Song at '+stamp(state.time);
+  if(!loop.hidden)loop.title='Set a full-song loop from '+stamp(state.a)+' to '+stamp(state.b)
+ }
+ function delivery(e){
+  if(!view||!dialog.open||!active||e.source!==view.contentWindow||!e.data)return;
+  const v=e.data;
+  if(v.kind==='pr:guide-close'){close();return}
+  if(v.kind==='pr:guide-save'&&typeof v.raw==='string'&&v.raw.length<1800000){
+   try{JSON.parse(v.raw);localStorage.setItem(localKey(),v.raw)}
+   catch{say('Edits are temporary. Save an edited copy to keep them.')}
+  }
+  if(v.kind==='pr:guide-state'){clearTimeout(timer);state=v;ready()}
+ }
+ window.addEventListener('message',delivery);
+ function jump(range){
+  const point=state.time,a=state.a,b=state.b,s=slot;
+  close();config.jump(s,range?a:point,range?b:null)
+ }
+ go.onclick=()=>jump(false);loop.onclick=()=>jump(true);
+ $('.prClose').onclick=close;dialog.oncancel=e=>{e.preventDefault();close()};
+ menu.onchange=()=>{if(Number.isFinite(state.time))launchAt=state.time;load(menu.value)};
+ async function load(id){
+  unload();
+  active=itemsFor(slot).find(t=>t.id===id);
+  if(!active){close();return}
+  const ticket=serial;menu.value=id;say('Loading '+active.title+'…');
+  try{
+   const blob=await config.fetch(id);
+   if(ticket!==serial)return;
+   if(!blob){say('Waiting for this private guide. It will open when it finishes syncing.');return}
+   let html=await blob.text();
+   if(ticket!==serial)return;
+   if(!/<script[\s>]/i.test(html)||!/<html[\s>]/i.test(html))throw Error('Guide unavailable');
+   let saved=null;
+   try{saved=localStorage.getItem(localKey())}catch{}
+   const safe=x=>JSON.stringify(x).replaceAll('<','\\u003c');
+   // Keep guide scripts isolated from the app. Editors can read and save
+   // only their own sheet. A downloaded copy falls back to its own storage.
+   const bootstrap='<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; form-action \'none\'; base-uri \'none\'"><script>if(parent!==window){window.__prLocal={getItem:()=>'+safe(saved)+',setItem:(k,raw)=>parent.postMessage({kind:"pr:guide-save",raw},"*")}}document.currentScript.remove()<\/script>';
+   const cfg={id,slot,time:launchAt};
+   const code='<script>document.currentScript.remove();if(parent!==window)('+guideChild.toString()+')('+safe(cfg)+');<\/script>';
+   html=html.replaceAll('localStorage.getItem(', '(window.__prLocal||localStorage).getItem(').replaceAll('localStorage.setItem(', '(window.__prLocal||localStorage).setItem(');
+   html=html.replace(/<head[^>]*>/i,x=>x+bootstrap);
+   const point=html.toLowerCase().lastIndexOf('</body>');
+   html=point<0?html+code:html.slice(0,point)+code+html.slice(point);
+   const frame=document.createElement('iframe');
+   frame.title=active.title;frame.setAttribute('sandbox','allow-scripts allow-modals allow-downloads');frame.setAttribute('allow','fullscreen');frame.referrerPolicy='no-referrer';
+   view=frame;frame.onload=()=>{if(ticket===serial&&msg.textContent.startsWith('Loading'))say('')};
+   frame.srcdoc=html;page.append(frame);
+   timer=setTimeout(()=>{if(ticket===serial)say('If this page is blank, close the guide and reopen it.')},18000)
+  }catch{if(ticket===serial)say('Could not open this guide. Reconnect the private library and try again.')}
+ }
+ function open(s,id){
+  slot=s;config.pause();
+  launchAt=Number(config.time(s))||0;
+  $('.prSong').textContent=config.name(s);
+  const list=itemsFor(s);menu.replaceChildren(...list.map(item=>new Option(item.title,item.id)));
+  if(!dialog.open)dialog.showModal();
+  load(id)
+ }
+ return {open,close,ready,updated(id){if(dialog.open&&!view&&active?.id===id)load(id)},dispose(){close();window.removeEventListener('message',delivery);dialog.remove()}}
+}
+
+function guideChild(cfg) {
+  'use strict';
+  if (parent === window) return;
+  const code = cfg.id;
+  const song = Number(cfg.slot);
+  const initial = Number.isFinite(cfg.time) && cfg.time >= 0 ? cfg.time : null;
+  const covers = (x, left, right) => Number.isFinite(x) && left <= x && x < right;
+  const send = value => parent.postMessage(value, '*');
+  const sameSong = [7,7,6,6,5,2,6,1,2,4];
+  const pairIndex = [6,1,5].indexOf(song);
+  let selectedAudio = -1;
+  let selectedEar = -1;
+  let previous = '';
+  let timer = 0;
+
+  function enter() {
+    switch (code) {
+      case '1-0': case '7-0': {
+        const line = sections.findIndex(v => covers(initial, v.edges[0], v.edges.at(-1)));
+        if (line >= 0 && initial > 0) { choose(line); jump(initial); }
+        break;
+      }
+      case '1-1': case '6-0': {
+        const phrase = P.find(v => covers(initial,v.a,v.b));
+        if (phrase) {
+          if (mode !== phrase.g) view(phrase.g);
+          reach(initial);
+        }
+        break;
+      }
+      case '6-1': case '6-5':
+        if (covers(initial,start,start+end)) go(initial-start,false);
+        break;
+      case '6-2': {
+        const hit = E.findIndex(v => covers(initial,v.start,v.start+span));
+        if (hit >= 0) {
+          change(hit,mode,true);
+          move(Math.min(span-.001,initial-E[hit].start+pad),false);
+        }
+        break;
+      }
+      case 'ear': {
+        const matching = sameSong.map((s,i) => s===song ? i : -1).filter(i=>i>=0);
+        selectedEar = matching.find(i => covers(initial,clips[i].start,clips[i].end)) ?? matching[0] ?? -1;
+        if (selectedEar >= 0) {
+          show(Math.floor(selectedEar/2));
+          const record = clips[selectedEar];
+          if (covers(initial,record.start,record.end)) {
+            const side = selectedEar % 2;
+            players[side].currentTime=initial-record.start;
+            paint(side);
+          }
+        }
+        break;
+      }
+      case 'ab': {
+        const groups = Array.from(document.querySelectorAll('main > section'));
+        if (!groups[pairIndex]) break;
+        const allAudio = Array.from(document.querySelectorAll('main audio'));
+        for (const [n,el] of allAudio.entries()) {
+          for (const event of ['play','seeking']) el.addEventListener(event,()=>{selectedAudio=n;report()});
+        }
+        selectedAudio = 2*pairIndex;
+        if (pairIndex > 0) requestAnimationFrame(()=>{
+          const heading = groups[pairIndex];
+          window.scrollTo(0,Math.max(0,heading.getBoundingClientRect().top+window.scrollY-8));
+        });
+        break;
+      }
+    }
+  }
+
+  function positionInSong() {
+    switch (code) {
+      case '1-0': case '7-0': {
+        const e = current().edges;
+        if (sub < 0) {
+          const i=Math.max(0,Math.min(e.length-2,e.findLastIndex(x=>x<=t)));
+          return [t,e[i],e[i+1]];
+        }
+        return [t,lo,hi];
+      }
+      case '1-1': case '6-0': {
+        if (mode > (code==='1-1'?2:5)) break;
+        const phrase = P[sel];
+        if (phrase && phrase.g === mode) return [pos,phrase.a,phrase.b];
+        break;
+      }
+      case '6-1': case '6-5': {
+        const at = Math.min(A.currentTime,end);
+        const r = document.getElementById('repeat').value ? range() : ranges['row'+Math.max(0,rowAt(at))];
+        return [start+at,start+r[0],start+r[1]];
+      }
+      case '6-2': {
+        const base = E[ix].start;
+        const boundsNow = limits();
+        return [base+Math.max(0,media.currentTime-pad),base+boundsNow[0],base+boundsNow[1]];
+      }
+      case '6-3':
+        if (src===2) return [media.currentTime+offset,...bounds()];
+        break;
+      case '6-4': {
+        // Only excerpts that preserve the original timeline have song positions.
+        const item = info[id];
+        const stampParts = item?.[2]?.split(':');
+        const at = id==='recorded'?164.5:stampParts ? Number(stampParts[0])*60+Number(stampParts[1]) : null;
+        if (Number.isFinite(at)) return [at+Math.min(a.currentTime,dur),at,at+dur];
+        break;
+      }
+      case 'ear': {
+        const n = now >= 0 ? guide[ix].clips[now] :
+          guide[ix].clips.includes(selectedEar) ? selectedEar :
+          guide[ix].clips.find(j=>sameSong[j]===song);
+        if (n === undefined || sameSong[n] !== song) break;
+        const sample = clips[n];
+        const el = players[guide[ix].clips.indexOf(n)];
+        return [Math.min(sample.start+el.currentTime,sample.end),sample.a,sample.b];
+      }
+      case 'ab': {
+        if (pairIndex<0 || selectedAudio!==2*pairIndex) break;
+        const el = document.querySelectorAll('main audio')[selectedAudio];
+        const first = [137,196,121][pairIndex];
+        if (el) return [first+el.currentTime,first,first+el.duration];
+        break;
+      }
+    }
+    return [];
+  }
+
+  function report() {
+    let result = [];
+    try { result=positionInSong(); } catch {}
+    const [x,left,right] = result;
+    const state = {kind:'pr:guide-state',time:Number.isFinite(x)&&x>=0 ? x : null};
+    if (state.time!==null && Number.isFinite(left) && Number.isFinite(right) && left>=0 && right>left) {
+      state.a=left;
+      state.b=right;
+    }
+    const unique = JSON.stringify(state);
+    if (previous !== unique) { previous=unique; send(state); }
+  }
+
+  function silence() {
+    try {
+      switch (code) {
+        case '1-0': case '7-0': case '1-1': case '6-0': case '6-3': stop(); break;
+        case '6-1': case '6-5': A.pause(); break;
+        case '6-2': Object.values(audioCache).forEach(v=>v.pause()); break;
+        case 'ear': active=false; players.forEach(v=>v.pause()); refresh(); break;
+      }
+    } finally {
+      document.querySelectorAll('audio,video').forEach(el=>el.pause());
+    }
+  }
+  window.addEventListener('message',event=>{
+    if (event.source!==parent || event.data?.kind!=='pr:guide-stop') return;
+    silence(); report();
+  });
+  document.addEventListener('keydown',event=>{
+    if (event.key!=='Escape') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    silence(); report(); send({kind:'pr:guide-close'});
+  },true);
+  window.addEventListener('pagehide',()=>{clearInterval(timer);silence()});
+  // Editors and comparisons can change while paused, without a media timeupdate event.
+  for (const event of ['input','click','change','seeked','pause']) {
+    document.addEventListener(event,()=>queueMicrotask(report),true);
+  }
+  try { enter(); } catch {}
+  report();
+  timer = setInterval(report,125);
+}
+
 const view=`<style>
 *{box-sizing:border-box}:host{margin:0;background:#f6f2e8;color:#1c2d27;--g:#153d34;--accent:#a73b1e;--line:#cecbbb;--lime:#e9eaa6;font:16px/1.46 Arial,Helvetica,sans-serif}
 .room{width:min(1120px,100%);margin:auto;padding:24px 32px 48px}
@@ -118,10 +418,33 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 #fullPanel #tabBody{margin:0 0 14px}
 #fullPanel .muted{font-size:14px;color:#e5ebdf;margin-top:10px}
 @media(max-width:560px){#scope button{font-size:15px}#seek button{flex:1;padding:5px}#fullPanel{scroll-margin-top:190px}}
+#scope{grid-template-columns:1fr 1fr 1.38fr}#scope button{padding:7px 5px;line-height:1.2}
+#scope #scopeParts[aria-pressed=true]{background:#153d34;color:#fffdf2}
+#partShelf{display:block;color:inherit;padding-bottom:15px}
+#partShelf .partInfo,.partHeader{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+#partStats{font-weight:600;font-size:14px}
+#partList{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:13px;align-items:start}
+#partList .partGroup{padding:16px;background:#fffdf4;border:1px solid #b7c3b5;border-radius:13px;color:#173c32;min-width:0}
+.partGroup .partHeader{padding-bottom:12px;border-bottom:1px solid #d9ddcd;margin-bottom:6px}
+#partList .partHeader h2{font:600 26px/1.1 Georgia,serif;margin:0}
+.partHeader button,#partConnect{min-height:40px;border:1px solid #749182;border-radius:8px;padding:7px 12px;color:#f8fbec;background:#174839;font-size:14px;font-weight:600}
+.partButtons button{display:block;text-align:left;padding:12px 7px;width:100%;line-height:1.33;border-bottom:1px solid #e3e4d8}
+.partButtons button:last-child{border-bottom:none}
+.partButtons button:hover{border-radius:6px;background:#eef2e1}
+.partButtons button strong{font-size:16px;font-weight:650}
+.partButtons button span{display:block;font-size:14px;color:#516355;margin-top:2px}
+.sheetReady{font-weight:650;font-size:13px}#songGuides .sheetReady{display:block}
+#songGuides{margin:0 0 14px;gap:7px}
+#songGuides button strong{font-size:14px;font-weight:600}
+@media(max-width:730px){#partList{grid-template-columns:minmax(0,1fr)}#scope button{font-size:14px}}
+@media(max-width:490px){#scope button{font-size:14px}#partList .partGroup{padding:12px}.partButtons button{padding:10px 3px}}
+
+${folioCss}
 </style><div class="room">
 <div class="intro"><div><small id="week"></small><h1>My Material</h1></div><p id="intro"></p></div>
 <div id="bar"><div><small id="packState">8 studies · E♭ standard</small></div><p id="instructions">Your weekly exercises update automatically. No capo. Practice with the click at any speed.</p><button id="refreshAudio" hidden>Connect private mixes</button><span id="status" role="status"></span></div>
-<div id="scope" role="group" aria-label="Practice length"><button id="scopeLoop" aria-pressed="true" aria-controls="loopPanel">Practice loop</button><button id="scopeFull" aria-pressed="false" aria-controls="fullPanel">Full song</button></div>
+<div id="scope" role="group" aria-label="Practice length"><button id="scopeLoop" aria-pressed="true" aria-controls="loopPanel">Practice loop</button><button id="scopeFull" aria-pressed="false" aria-controls="fullPanel">Full song</button><button id="scopeParts" aria-pressed="false" aria-controls="partShelf">Solos &amp; lead parts</button></div>
+<section id="partShelf" hidden><div class="partInfo"><span id="partStats" role="status"></span><button id="partConnect">Connect private guides</button></div><div id="partList"></div></section>
 <div class="wrap"><div class="aside"><div class="flex"><small id="caption"></small><small id="tally"></small></div><nav aria-label="Song exercises"></nav>
 <button id="collection" hidden>Browse all 8 songs</button>
 <div id="loopHelp"><p>On a 15-minute day, use 2 minutes to warm up, 8 on the weekly study and 5 here.</p>
@@ -129,7 +452,7 @@ article{box-shadow:none;padding:18px 20px}.head h2{font-size:clamp(32px,4vw,42px
 </div></div><main>
 <article id="fullPanel" hidden>
 <div class="head"><div class="micro" id="fullMix" aria-live="polite">Full song · Lead reduced</div><h2 id="fullName"></h2></div>
-<div id="songGuides" hidden></div>
+<div id="songGuides" class="prLinks" hidden></div>
 <div id="fullDeck" hidden>
 <div class="options flex"><label><input type="checkbox" id="fullLead" disabled>Lead guitar</label><label><input type="checkbox" id="fullClick">Click</label><label><input type="checkbox" id="fullFocus" disabled>Lead focus</label><label>Speed <select id="fullSpeed" aria-label="Full song speed"><option value="0.5">50%</option><option value="0.6">60%</option><option value="0.65">65%</option><option value="0.7">70%</option><option value="0.75">75%</option><option value="0.8">80%</option><option value="0.85">85%</option><option value="0.9">90%</option><option value="1" selected>100%</option></select></label></div>
 <audio id="fullAudio" preload="metadata" playsinline controls aria-label="Full song backing track"></audio>
@@ -177,16 +500,130 @@ class MaterialPanel extends HTMLElement{
     const maps=()=>charts||pack?.practice;
     const pairAt=j=>pairOK(focused[j])?focused[j]:pairOK(pack?.focusSongs?.[j])?pack.focusSongs[j]:null;
     const missing=()=>Array.from({length:8},(_,j)=>j).filter(j=>!pairAt(j));
+    // Keep single-purpose HTML readers in the same private, offline pack as
+    // the backing tracks. They never go into prState or the weekly feed.
+    const sheets=new Map();
+    const folioKey=id=>'parts-v1-'+id;
+    const validDoc=b=>b instanceof Blob&&b.size>12000&&b.size<17000000&&b.type==='text/html';
+    const outstanding=()=>folios.filter(t=>!sheets.has(t.id)).map(t=>t.id);
+    let browsing=false,readingCache=true,working=false;
+    const unsaved=new Set();
+    async function saveSheet(id,doc){
+      let value=doc;
+      if(typeof CompressionStream==='function'&&typeof DecompressionStream==='function'){
+        try{
+          const data=await new Response(doc.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+          if(data.size<doc.size)value={gzip:data};
+        }catch{}
+      }
+      await packStore(value,folioKey(id));
+    }
+    async function restoreSheet(value){
+      if(validDoc(value))return value;
+      if(!(value?.gzip instanceof Blob)||typeof DecompressionStream!=='function')return null;
+      try{
+        const data=await new Response(value.gzip.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+        return data.slice(0,data.size,'text/html')
+      }catch{return null}
+    }
+    function acceptSheet(id,file){
+      sheets.set(id,file);reader.updated(id);
+      if(waitingGuide?.id===id){
+        const request=waitingGuide;waitingGuide=null;
+        reader.open(request.slot,request.id)
+      }
+    }
+    const titleKey='pr-guide-display-v1';
+    let titles=read(titleKey);
+    const nameOf=s=>cards!==studies?cards[s-1]?.name:(typeof titles?.[s-1]==='string'?titles[s-1]:cards[s-1]?.name||'Song '+s);
+    const reader=openFolios(root,{
+     name:nameOf,
+     pause(){stop();fullAudio.pause();studio.stop()},
+     time:s=>whole&&ix===s-1?fullAudio.currentTime:0,
+     canJump:s=>hasFull(pack)&&!!maps()?.[s-1],
+     fetch:id=>sheets.get(id),
+     jump(s,a,b){
+       songFromParts(s);
+       studio.hearRecording();
+       if(b!==null)studio.range(a,Math.min(b,maps()[ix].duration));
+       else studio.seek(a);
+       $('#fullPanel').scrollIntoView({block:'start'})
+     }
+    });
+    function songFromParts(s){
+     if(browsing)browse(false);
+     if(!whole){const prior=selection;selection=s-1;scope(true);previousLoop.selection=prior}
+     else if(ix!==s-1)choose(s-1)
+    }
+    function partButton(t,s,detail=false){
+      const el=document.createElement('button');
+      el.type='button';el.dataset.sheet=t.id;
+      const label=document.createElement('strong');label.textContent=t.title;el.append(label);
+      if(detail){
+       const hint=document.createElement('span');hint.textContent=t.hint;el.append(hint)
+      }
+      const marker=document.createElement('span');marker.className='sheetReady';el.append(marker);
+      el.onclick=()=>{
+       waitingGuide=null;
+       if(sheets.has(t.id)){reader.open(s,t.id);return}
+       if(!navigator.onLine){report('This guide still needs its first online sync.');return}
+       waitingGuide={slot:s,id:t.id};
+       if(!working&&!readingCache){openAudio();return}
+       report('This guide will open as soon as it arrives.');
+      };
+      return el
+    }
+    let waitingGuide=null;
+    function partStatus(){
+     const left=outstanding().length;
+     $('#partStats').textContent=readingCache?'Checking saved guides…':!left?('All '+folios.length+' guides · '+(unsaved.size?unsaved.size+' for this session only':'Offline ready')):(folios.length-left)+' of '+folios.length+' guides · '+(working?'Syncing…':navigator.onLine?'Connect to finish':'Offline');
+     $('#partConnect').hidden=!left||readingCache||!navigator.onLine;
+     $('#partConnect').textContent=working?'Sign in to sync':'Connect private guides';
+     for(const b of all('button[data-sheet]')){
+       const ready=sheets.has(b.dataset.sheet);
+       b.classList.toggle('isWaiting',!ready);
+       const m=b.querySelector('.sheetReady');
+       const temp=unsaved.has(b.dataset.sheet);
+       m.hidden=ready&&!temp;m.textContent=temp?'This session only':ready?'':!navigator.onLine?'Needs sync':working||readingCache?'Syncing…':'Connect'
+     }
+     reader.ready()
+    }
+    function showShelf(){
+      if(cards!==studies&&titles?.[0]!==cards[0]?.name){titles=cards.map(c=>c.name);write(titleKey,titles)}
+      const box=$('#partList');box.replaceChildren();
+      const order=[1,6,7,5,2,4];
+      for(const s of order){
+       const group=document.createElement('section'),h=document.createElement('div'),name=document.createElement('h2'),song=document.createElement('button'),buttons=document.createElement('div');
+       group.className='partGroup';h.className='partHeader';name.textContent=nameOf(s);song.textContent='Full song';song.type='button';song.onclick=()=>songFromParts(s);
+       h.append(name,song);buttons.className='partButtons';
+       for(const t of itemsFor(s))buttons.append(partButton(t,s,true));
+       group.append(h,buttons);box.append(group)
+      }
+      partStatus()
+    }
+    function browse(yes){
+      browsing=yes;waitingGuide=null;
+      if(yes){fullAudio.pause();studio.stop();stop();showShelf()}
+      $('#partShelf').hidden=!yes;$('.wrap').hidden=yes;
+      $('#scopeParts').setAttribute('aria-pressed',String(yes));
+      $('#scopeLoop').setAttribute('aria-pressed',String(!yes&&!whole));
+      $('#scopeFull').setAttribute('aria-pressed',String(!yes&&whole));
+      if(yes){
+        $('#instructions').textContent='Choose a guide to play it here. Timed parts can become full-song loops.';
+        $('#intro').textContent='Original tabs, solo versions and listening comparisons.'
+      }else{
+        $('#instructions').textContent=whole?'Set A and B on the waveform to loop a phrase.':loopHint;
+        $('#intro').textContent=whole?'Change the lead, speed and click while you play.':'Choose a song to practice.'
+      }
+    }
+    $('#scopeParts').onclick=()=>browse(true);
+    $('#partConnect').onclick=()=>openAudio();
     function resources(){
       const box=$('#songGuides');box.replaceChildren();
-      const link=(name,url)=>{
-        const a=document.createElement('a');a.href=audioOrigin+url;a.target='_blank';a.rel='noopener noreferrer';
-        a.textContent=name;a.onclick=()=>{studio.stop();fullAudio.pause()};box.append(a);
-      };
-      const labels={0:['Original lead tab','Both solos'],5:['Original lead tab','Closing solo V3','Solo rewrites','Verse tapping','Tapping & solo'],6:['Original lead tab']};
-      (labels[ix]||[]).forEach((name,j)=>link(name,'/guides/'+(ix+1)+'-'+j+'.html'));
-      if(!pairAt(ix)||!maps()?.[ix]||!hasFull(pack))link('Open private player with tabs','/index.html?v=7#song-'+(ix+1)+'-full');
-      box.hidden=!box.childNodes.length;
+      const records=itemsFor(ix+1);
+      for(const t of records)box.append(partButton(t,ix+1));
+      box.hidden=!records.length;
+      partStatus()
     }
     // Local fallback for devices with the original and reduced takes cached.
     // Difference the aligned tracks in mono, retaining a low-level band bed.
@@ -340,8 +777,8 @@ class MaterialPanel extends HTMLElement{
         idle();mixNote();
       }
     }
-    $('#scopeLoop').onclick=()=>scope(false);
-    $('#scopeFull').onclick=()=>scope(true);
+    $('#scopeLoop').onclick=()=>{if(browsing)browse(false);scope(false)};
+    $('#scopeFull').onclick=()=>{if(browsing)browse(false);scope(true)};
     $('#fullConnect').onclick=()=>openAudio();
     $('#fullClick').onchange=()=>loadFull(true);
     $('#fullLead').onchange=()=>{$('#fullFocus').checked=false;loadFull(true)};
@@ -393,6 +830,7 @@ class MaterialPanel extends HTMLElement{
       $('#speed').selectedIndex=speed;$('#loops').value=passes;idle();
     }
     function clearFrame(){
+      working=false;if(!disposed)partStatus();
       clearTimeout(waitTimer);
       frame?.remove();frame=null;
     }
@@ -418,12 +856,13 @@ class MaterialPanel extends HTMLElement{
     function connect(){
       if(disposed||frame||receiving)return;
       if(!navigator.onLine){fallback();return}
-      frame=document.createElement('iframe');
+      if(hasLead(pack)&&alternate&&charts&&!missing().length&&!outstanding().length){partStatus();return}
+      working=true;partStatus();frame=document.createElement('iframe');
       frame.hidden=true;
       frame.title='Private recording sync';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin');
       frame.referrerPolicy='no-referrer';
-      frame.src=audioOrigin+'/connect.html?v=7#connect';
+      frame.src=audioOrigin+'/connect.html?v=8#connect';
       frame.onerror=fallback;
       frame.style.display='none';
       root.append(frame);
@@ -432,9 +871,11 @@ class MaterialPanel extends HTMLElement{
     function openAudio(){
       stop();fullAudio.pause();
       if(!navigator.onLine){report('The click works offline. Recordings can sync when the connection returns.');return}
-      const href=audioOrigin+'/connect.html?v=7#connect-'+(ix+1)+(whole?'-full':'');
+      working=true;partStatus();
+      const href=audioOrigin+'/connect.html?v=8#connect-'+(ix+1)+(whole?'-full':'');
       audioWindow=window.open(href,'_blank');
       if(!audioWindow){
+        working=false;partStatus();
         $('#status').replaceChildren();
         const link=document.createElement('a');link.href=href;link.textContent='Open private audio in this tab';$('#status').append(link);
       }
@@ -446,12 +887,20 @@ class MaterialPanel extends HTMLElement{
       if(!msg||typeof msg.version!=='string'||!/^mm-[a-z0-9.-]{1,42}$/i.test(msg.version))return;
       const cached=alternate&&hasLead(pack)?'base':null;
       const need=missing().sort((a,b)=>(b===ix?1:0)-(a===ix?1:0));
-      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:7,cached,need},audioOrigin);
+      const reply=kind=>e.source.postMessage({kind,version:msg.version,loopFormat:7,cached,need,guides:outstanding()},audioOrigin);
       if(msg.kind==='pr:ready'){
-        if(cached&&charts&&!need.length&&e.source===frame?.contentWindow){clearFrame();storageLabel();return}
+        if(cached&&charts&&!need.length&&!outstanding().length&&e.source===frame?.contentWindow){clearFrame();storageLabel();return}
         clearTimeout(waitTimer);waitTimer=setTimeout(fallback,180000);
         if(whole&&!hasFull(pack))fullMessage(true);
         report('Connecting private tabs and mixes…');reply('pr:request');return;
+      }
+      if(msg.kind==='pr:guide'){
+        if(!folios.some(t=>t.id===msg.id)||!validDoc(msg.file))return;
+        clearTimeout(waitTimer);waitTimer=setTimeout(fallback,180000);
+        unsaved.add(msg.id);acceptSheet(msg.id,msg.file);partStatus();
+        try{await saveSheet(msg.id,msg.file);unsaved.delete(msg.id)}catch{}
+        partStatus();
+        return
       }
       if(msg.kind==='pr:unavailable'){fallback();return}
       if(msg.kind==='pr:progress'&&Number.isInteger(msg.count)&&msg.count>0&&msg.count<=8){
@@ -469,7 +918,7 @@ class MaterialPanel extends HTMLElement{
           try{await packStore(charts,'tabs-7')}catch{sessionOnly=true}
         }else if(msg.kind==='pr:base'&&isPack(msg.pack)&&hasLead(msg.pack)&&hasBackings(msg.pack)){
           const m=msg.pack,base={cards:m.cards,format:m.format,recordings:m.recordings,playAlong:m.playAlong,playAlongNotes:m.playAlongNotes,fullSongs:m.fullSongs,leadSongs:m.leadSongs,fullNotes:m.fullNotes,syncVersion:msg.version};
-          if(hasFull(pack)&&whole){
+          if(hasFull(pack)&&whole&&!browsing){
             pack=base;cards=base.cards;recordings=base.recordings;alternate=true;showMix();resources();storageLabel();
           }else{waiting=base;applyWaiting()}
           try{await packStore(base)}catch{sessionOnly=true;localCopy=false}
@@ -486,6 +935,7 @@ class MaterialPanel extends HTMLElement{
           if(whole)resources();
           if(!hasLead(pack)&&!waiting){fallback();return}
           report(missing().length?'Some focus tracks are still syncing. Saved recordings can provide lead focus locally.':sessionOnly?'Some files are available only for this session.':'');
+          if(outstanding().length)report('Some private guides are still missing. Connect private guides to finish.');
           if(!missing().length&&charts)reply('pr:stored');
           clearFrame();
         }
@@ -573,6 +1023,7 @@ class MaterialPanel extends HTMLElement{
       $('#player').hidden=false;
       $('.goal').hidden=!list.length;
       if(list.length)choose(selection);
+      if(browsing){showShelf();$('#instructions').textContent='Choose a guide to play it here. Timed parts can become full-song loops.';$('#intro').textContent='Original tabs, solo versions and listening comparisons.'}
     }
     function refresh(){
       const checked=!!checks[ix+1];
@@ -586,6 +1037,7 @@ class MaterialPanel extends HTMLElement{
       });
     }
     function choose(i){
+      if(i!==ix&&!browsing)waitingGuide=null;
       if(cards.length)stop();
       ix=selection=i;cache.clear();
       const id=i+1,d=rows.findIndex(x=>x.slot===id),task=rows[d],c=cards[i];
@@ -717,25 +1169,30 @@ $('#ref').onclick=()=>pack?start('listen'):openAudio();$('#play').onclick=()=>st
 $('#mode').onchange=()=>{stop();preference=reduced()?$('#mode').value:'';mixNote()};
 
     function escape(e){if(e.key==='Escape'&&cards.length)leave()}
-    function leave(){if(cards.length)stop();fullAudio.pause();studio.stop()}
+    function leave(){reader.close();if(cards.length)stop();fullAudio.pause();studio.stop()}
     document.addEventListener('keydown',escape);
     window.addEventListener('pagehide',leave);
     this.dispose=()=>{
       disposed=true;
       releaseBridge();
-      leave();studio.dispose();releaseSong();
+      leave();reader.dispose();studio.dispose();releaseSong();
       document.removeEventListener('keydown',escape);
       window.removeEventListener('pagehide',leave);
       cache.clear();if(ctx)ctx.close().catch(()=>{});
     };
     this.sync();
+    if(new URLSearchParams(location.search).get('material')==='solos')browse(true);
     const stored=k=>packStore(null,k).catch(()=>null);
+    const cacheGuides=Promise.all(folios.map(async t=>{
+      const file=await restoreSheet(await stored(folioKey(t.id)));
+      if(!disposed&&validDoc(file)){acceptSheet(t.id,file)}
+    })).then(()=>{if(!disposed){readingCache=false;partStatus()}});
     Promise.all([stored('songs'),stored('tabs-7'),...Array.from({length:8},(_,j)=>stored('focus-7-'+j))]).then(([p,t,...pairs])=>{
       if(disposed)return;
       charts=validCharts(t)?t:null;focused=pairs;
       if(isPack(p)){waiting=p;applyWaiting()}
       else if(whole&&charts){studio.details(charts[ix]);deck();resources()}
-    }).catch(()=>{}).finally(()=>{if(!disposed)connect()});
+    }).catch(()=>{}).finally(()=>cacheGuides.then(()=>{if(!disposed)connect()}));
   }
   disconnectedCallback(){this.dispose?.()}
 }
@@ -1259,7 +1716,7 @@ function mountSongStudio(host,audio,clickOn){
     close();observer.disconnect();for(const [k,v] of Object.entries(events))audio.removeEventListener(k,v);
     if(ac)ac.close().catch(()=>{});
   }
-  return {set,details,close,dispose,seek,stop,hearRecording,restart:()=>{pass=1;changed(false);seek(active?a:0)}};
+  return {set,details,close,dispose,seek,range,stop,hearRecording,restart:()=>{pass=1;changed(false);seek(active?a:0)}};
 }
 
 customElements.define('pr-material',MaterialPanel);
